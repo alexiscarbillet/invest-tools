@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ subject or "Weekly Market & Watchlist Digest" }}</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrapper {
+      max-width: 680px;
+      margin: 24px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8f0;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      padding: 28px 32px;
+      color: #ffffff;
+    }
+    .header h1 {
+      margin: 0 0 6px 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .content {
+      padding: 28px 32px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #475569;
+      margin: 24px 0 12px 0;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 6px;
+    }
+    /* Summary Grid */
+    .kpi-grid {
+      display: table;
+      width: 100%;
+      margin-bottom: 24px;
+    }
+    .kpi-row {
+      display: table-row;
+    }
+    .kpi-card {
+      display: table-cell;
+      width: 50%;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      vertical-align: top;
+    }
+    .kpi-card-right {
+      padding-left: 12px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    /* Badges & Colors */
+    .positive {
+      color: #16a34a !important;
+      font-weight: 600;
+    }
+    .negative {
+      color: #dc2626 !important;
+      font-weight: 600;
+    }
+    .neutral, .muted {
+      color: #64748b !important;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-positive {
+      background-color: #dcfce7;
+      color: #15803d;
+    }
+    .badge-negative {
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+    .badge-neutral {
+      background-color: #f1f5f9;
+      color: #475569;
+    }
+    /* Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 24px;
+      font-size: 13px;
+    }
+    table.data-table th {
+      background-color: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+      text-align: right;
+      padding: 10px 12px;
+      border-bottom: 2px solid #e2e8f0;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    table.data-table th.align-left {
+      text-align: left;
+    }
+    table.data-table td {
+      padding: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: right;
+    }
+    table.data-table td.align-left {
+      text-align: left;
+    }
+    table.data-table tr:hover {
+      background-color: #f8fafc;
+    }
+    .ticker-symbol {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 14px;
+    }
+    .ticker-name {
+      font-size: 11px;
+      color: #64748b;
+      display: block;
+      margin-top: 1px;
+    }
+    .category-badge {
+      font-size: 10px;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-top: 2px;
+    }
+    /* Footer */
+    .footer {
+      background-color: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 20px 32px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
+    .footer a {
+      color: #64748b;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <!-- Header -->
+    <div class="header">
+      <h1>📊 Weekly Market & Watchlist Digest</h1>
+      <p>Report Date: <strong>{{ data.report_date }}</strong> ({{ data.report_time }}) • Tracking {{ data.total_tracked }} assets</p>
+    </div>
+
+    <div class="content">
+      <!-- KPI Overview Cards -->
+      <table style="width: 100%; border-collapse: separate; border-spacing: 12px 0; margin-left: -12px; margin-right: -12px; margin-bottom: 20px;">
+        <tr>
+          <!-- Benchmark Card -->
+          <td style="width: 50%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; vertical-align: top;">
+            <div class="kpi-label">Benchmark ({{ data.benchmark.symbol }})</div>
+            <div class="kpi-value {{ data.benchmark.change_1w_class }}">{{ data.benchmark.change_1w_str }}</div>
+            <div class="kpi-sub">Price: {{ data.benchmark.current_price_str }} | YTD: {{ data.benchmark.change_ytd_str }}</div>
+          </td>
+          <!-- Watchlist Average Card -->
+          <td style="width: 50%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; vertical-align: top;">
+            <div class="kpi-label">Watchlist 1W Avg</div>
+            <div class="kpi-value {{ data.watchlist_avg_1w_class }}">{{ data.watchlist_avg_1w_str }}</div>
+            <div class="kpi-sub">
+              Alpha vs Benchmark: <span class="{{ data.outperformance_1w_class }}"><strong>{{ data.outperformance_1w_str }}</strong></span>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      {% if data.top_gainer or data.top_loser %}
+      <table style="width: 100%; border-collapse: separate; border-spacing: 12px 0; margin-left: -12px; margin-right: -12px; margin-bottom: 24px;">
+        <tr>
+          {% if data.top_gainer %}
+          <td style="width: 50%; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px; vertical-align: top;">
+            <div class="kpi-label" style="color: #166534;">🚀 Top Gainer (1W)</div>
+            <div style="font-size: 16px; font-weight: 700; color: #15803d;">
+              {{ data.top_gainer.symbol }} <span style="font-size: 14px;">({{ data.top_gainer.change_1w_str }})</span>
+            </div>
+            <div class="kpi-sub" style="color: #166534;">{{ data.top_gainer.name }} • {{ data.top_gainer.current_price_str }}</div>
+          </td>
+          {% endif %}
+          {% if data.top_loser %}
+          <td style="width: 50%; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 14px; vertical-align: top;">
+            <div class="kpi-label" style="color: #991b1b;">📉 Top Laggard (1W)</div>
+            <div style="font-size: 16px; font-weight: 700; color: #b91c1c;">
+              {{ data.top_loser.symbol }} <span style="font-size: 14px;">({{ data.top_loser.change_1w_str }})</span>
+            </div>
+            <div class="kpi-sub" style="color: #991b1b;">{{ data.top_loser.name }} • {{ data.top_loser.current_price_str }}</div>
+          </td>
+          {% endif %}
+        </tr>
+      </table>
+      {% endif %}
+
+      <!-- Benchmarks Table -->
+      <div class="section-title">📌 Benchmarks & Indices</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="align-left">Index</th>
+            <th>Price</th>
+            <th>1 Week</th>
+            <th>1 Month</th>
+            <th>3 Months</th>
+            <th>YTD</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in data.benchmarks %}
+          <tr>
+            <td class="align-left">
+              <span class="ticker-symbol">{{ b.symbol }}</span>
+              <span class="ticker-name">{{ b.name }}</span>
+            </td>
+            <td><strong>{{ b.current_price_str }}</strong></td>
+            <td class="{{ b.change_1w_class }}">{{ b.change_1w_str }}</td>
+            <td class="{{ b.change_1m_class }}">{{ b.change_1m_str }}</td>
+            <td class="{{ b.change_3m_class }}">{{ b.change_3m_str }}</td>
+            <td class="{{ b.change_ytd_class }}">{{ b.change_ytd_str }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- Watchlist Table -->
+      <div class="section-title">📈 Monitored Watchlist Performance</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="align-left">Asset</th>
+            <th>Price</th>
+            <th>1 Week</th>
+            <th>1 Month</th>
+            <th>3 Months</th>
+            <th>YTD</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in data.tickers %}
+          {% if t.is_valid %}
+          <tr>
+            <td class="align-left">
+              <span class="ticker-symbol">{{ t.symbol }}</span>
+              <span class="ticker-name">{{ t.name }}</span>
+              {% if t.category %}
+              <span class="category-badge">{{ t.category }}</span>
+              {% endif %}
+            </td>
+            <td><strong>{{ t.current_price_str }}</strong></td>
+            <td>
+              <span class="badge {% if t.change_1w_pct and t.change_1w_pct > 0 %}badge-positive{% elif t.change_1w_pct and t.change_1w_pct < 0 %}badge-negative{% else %}badge-neutral{% endif %}">
+                {{ t.change_1w_str }}
+              </span>
+            </td>
+            <td class="{{ t.change_1m_class }}">{{ t.change_1m_str }}</td>
+            <td class="{{ t.change_3m_class }}">{{ t.change_3m_str }}</td>
+            <td class="{{ t.change_ytd_class }}">{{ t.change_ytd_str }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td class="align-left">
+              <span class="ticker-symbol">{{ t.symbol }}</span>
+              <span class="ticker-name" style="color: #dc2626;">Error: {{ t.error }}</span>
+            </td>
+            <td colspan="5" style="text-align: center; color: #94a3b8;">Data unavailable</td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- Performance by Category -->
+      <div class="section-title">🗂️ Breakdown by Category</div>
+      {% for cat_name, cat_items in data.categories.items() %}
+      <div style="margin-bottom: 16px;">
+        <div style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px;">{{ cat_name }}</div>
+        <table class="data-table" style="margin-bottom: 12px;">
+          <thead>
+            <tr>
+              <th class="align-left">Ticker</th>
+              <th>Price</th>
+              <th>1W %</th>
+              <th>1M %</th>
+              <th>3M %</th>
+              <th>YTD %</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in cat_items %}
+            {% if t.is_valid %}
+            <tr>
+              <td class="align-left"><strong>{{ t.symbol }}</strong> <span style="font-size: 11px; color: #64748b;">{{ t.name }}</span></td>
+              <td>{{ t.current_price_str }}</td>
+              <td class="{{ t.change_1w_class }}">{{ t.change_1w_str }}</td>
+              <td class="{{ t.change_1m_class }}">{{ t.change_1m_str }}</td>
+              <td class="{{ t.change_3m_class }}">{{ t.change_3m_str }}</td>
+              <td class="{{ t.change_ytd_class }}">{{ t.change_ytd_str }}</td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>Data provided by <strong>Yahoo Finance API</strong> via Invest Tools.</p>
+      <p>This automated report is for informational purposes only and does not constitute financial or investment advice.</p>
+    </div>
+  </div>
+</body>
+</html>

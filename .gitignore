@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.env
+
+# Output files
+output/
+*.html
+!templates/*.html
+*.log
+
+# IDE
+.vscode/
+.idea/
+.DS_Store

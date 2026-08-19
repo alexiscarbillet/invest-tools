@@ -1,0 +1,53 @@
+{
+  "benchmark": {
+    "symbol": "^GSPC",
+    "name": "S&P 500"
+  },
+  "secondary_benchmarks": [
+    {
+      "symbol": "^GSPTSE",
+      "name": "S&P/TSX Composite"
+    },
+    {
+      "symbol": "^NDX",
+      "name": "Nasdaq 100"
+    }
+  ],
+  "tickers": [
+    { "symbol": "NVDA", "name": "NVIDIA Corporation", "category": "Semiconductors & AI", "notes": "AI GPU Leader" },
+    { "symbol": "AMD", "name": "Advanced Micro Devices", "category": "Semiconductors & AI", "notes": "CPUs & GPUs" },
+    { "symbol": "AVGO", "name": "Broadcom Inc.", "category": "Semiconductors & AI", "notes": "Networking & Custom Silicon" },
+    { "symbol": "ARM", "name": "Arm Holdings plc", "category": "Semiconductors & AI", "notes": "Processor Architecture" },
+    { "symbol": "MU", "name": "Micron Technology", "category": "Semiconductors & AI", "notes": "HBM & Memory" },
+    { "symbol": "MRVL", "name": "Marvell Technology", "category": "Semiconductors & AI", "notes": "Data Infrastructure & Optical" },
+    { "symbol": "CRDO", "name": "Credo Technology Group", "category": "Semiconductors & AI", "notes": "High-speed Connectivity" },
+    
+    { "symbol": "VRT", "name": "Vertiv Holdings Co", "category": "AI Infrastructure & Power", "notes": "Data Center Liquid Cooling & Power" },
+    { "symbol": "FIX", "name": "Comfort Systems USA", "category": "Industrial & Infrastructure", "notes": "HVAC & Mechanical Systems" },
+    { "symbol": "MOD", "name": "Modine Manufacturing", "category": "Industrial & Infrastructure", "notes": "Thermal Management" },
+    { "symbol": "GLW", "name": "Corning Inc.", "category": "Hardware & Optical", "notes": "Fiber Optics & Glass" },
+    { "symbol": "LITE", "name": "Lumentum Holdings Inc.", "category": "Hardware & Optical", "notes": "Optical Networking & Lasers" },
+    { "symbol": "FLEX", "name": "Flex Ltd.", "category": "Hardware & Manufacturing", "notes": "Electronics Manufacturing" },
+    { "symbol": "CLS.TO", "name": "Celestica Inc.", "category": "Hardware & Manufacturing", "notes": "Electronics & Cloud Hardware" },
+    { "symbol": "BE", "name": "Bloom Energy Corp", "category": "Energy & Power", "notes": "Fuel Cells & Power Generation" },
+    { "symbol": "NBIS", "name": "Nebius Group N.V.", "category": "Cloud & AI Infrastructure", "notes": "AI Cloud Infrastructure" },
+    
+    { "symbol": "RY.TO", "name": "Royal Bank of Canada", "category": "Canadian Financials", "notes": "Big 5 Canadian Bank" },
+    { "symbol": "TD.TO", "name": "Toronto-Dominion Bank", "category": "Canadian Financials", "notes": "Big 5 Canadian Bank" },
+    { "symbol": "BMO.TO", "name": "Bank of Montreal", "category": "Canadian Financials", "notes": "Big 5 Canadian Bank" },
+    { "symbol": "NA.TO", "name": "National Bank of Canada", "category": "Canadian Financials", "notes": "Canadian Banking" },
+    { "symbol": "MFC.TO", "name": "Manulife Financial", "category": "Canadian Financials", "notes": "Insurance & Wealth Management" },
+    { "symbol": "ENB.TO", "name": "Enbridge Inc.", "category": "Canadian Energy & Pipelines", "notes": "Energy Infrastructure & Dividend" },
+    
+    { "symbol": "BBD-A.TO", "name": "Bombardier Inc. Class A", "category": "Canadian Industrials", "notes": "Business Aviation" },
+    { "symbol": "HPS-A.TO", "name": "Hammond Power Solutions Class A", "category": "Canadian Industrials", "notes": "Dry-Type Transformers" },
+    { "symbol": "PNG.V", "name": "Kraken Robotics Inc.", "category": "Robotics & Defense", "notes": "Marine Technology & Sonar" },
+    
+    { "symbol": "ACT", "name": "Enact Holdings Inc.", "category": "Financial Services", "notes": "Mortgage Insurance" },
+    { "symbol": "ANRG", "name": "Anergi Resources", "category": "Energy", "notes": "Energy & Resources" },
+    { "symbol": "SKNY", "name": "Skinny Corp / General", "category": "Small Cap / Growth", "notes": "Growth Watchlist" },
+    { "symbol": "SNDK", "name": "SanDisk / Flash Watch", "category": "Storage / Tech", "notes": "Memory & Storage" },
+    
+    { "symbol": "QTUM", "name": "Defiance Quantum ETF", "category": "ETFs & Thematic", "notes": "Quantum Computing & ML ETF" }
+  ]
+}
