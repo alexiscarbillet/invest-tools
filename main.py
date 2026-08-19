@@ -1,4 +1,4 @@
-"""Invest Tools - Weekly Stock Market Performance Reporter Entrypoint."""
+"""Invest Tools - Daily Stock Market Performance Reporter & AI Advisor Entrypoint."""
 
 import argparse
 import json
@@ -9,6 +9,7 @@ import webbrowser
 from pathlib import Path
 from dotenv import load_dotenv
 
+from src.ai_advisor import GeminiStockAdvisor
 from src.analyzer import ReportAnalyzer
 from src.data_fetcher import YahooDataFetcher
 from src.mailer import EmailDispatcher
@@ -36,7 +37,7 @@ def load_watchlist(config_path: str) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Fetch Yahoo Finance stock data and generate/send weekly performance email reports."
+        description="Fetch Yahoo Finance stock data, generate Gemini AI recommendations, and dispatch daily email reports."
     )
     parser.add_argument(
         "--config",
@@ -67,6 +68,11 @@ def main():
         help="Override recipient email address (comma-separated for multiples)",
     )
     parser.add_argument(
+        "--skip-ai",
+        action="store_true",
+        help="Skip Gemini AI recommendations generation",
+    )
+    parser.add_argument(
         "--verbose",
         action="store_true",
         help="Enable detailed debug logs",
@@ -80,7 +86,7 @@ def main():
     # Load environment variables from .env if present
     load_dotenv()
 
-    logger.info("=== Starting Invest Tools Weekly Report ===")
+    logger.info("=== Starting Invest Tools Daily Briefing ===")
 
     # 1. Load Watchlist
     logger.info("Loading watchlist from %s", args.config)
@@ -95,16 +101,29 @@ def main():
     analyzer = ReportAnalyzer()
     report_data = analyzer.analyze(raw_data)
     logger.info(
-        "Analysis complete. Benchmark 1W: %s | Watchlist 1W Avg: %s",
-        report_data["benchmark"]["change_1w_str"],
-        report_data["watchlist_avg_1w_str"],
+        "Analysis complete. Benchmark 1D: %s | Watchlist 1D Avg: %s",
+        report_data["benchmark"]["change_1d_str"],
+        report_data["watchlist_avg_1d_str"],
     )
 
-    # 4. Generate Reports
+    # 4. Generate Gemini AI Recommendations
+    ai_recs = {"raw_text": "", "html": ""}
+    if not args.skip_ai:
+        advisor = GeminiStockAdvisor()
+        ai_recs = advisor.generate_recommendations(report_data)
+
+    # 5. Generate Reports
     reporter = ReportGenerator()
-    subject = os.getenv("REPORT_SUBJECT", "Weekly Market & Watchlist Digest")
-    html_content = reporter.render_html(report_data, subject=subject)
-    text_content = reporter.render_text(report_data)
+    subject = os.getenv("REPORT_SUBJECT", "Daily Market & Watchlist Briefing")
+    html_content = reporter.render_html(
+        report_data=report_data,
+        ai_recommendations_html=ai_recs["html"],
+        subject=subject,
+    )
+    text_content = reporter.render_text(
+        report_data=report_data,
+        ai_recommendations_text=ai_recs["raw_text"],
+    )
 
     # Always save report output locally
     saved_path = reporter.save_html(html_content, output_path=args.output)
@@ -113,12 +132,12 @@ def main():
     # Print summary to console
     print("\n" + text_content + "\n")
 
-    # 5. Browser Preview
+    # 6. Browser Preview
     if args.preview:
         logger.info("Opening report preview in web browser...")
         webbrowser.open(f"file://{os.path.abspath(saved_path)}")
 
-    # 6. Email Dispatch
+    # 7. Email Dispatch
     if args.dry_run:
         logger.info("[Dry Run] Skipping email dispatch.")
         return
@@ -157,9 +176,9 @@ def main():
     )
 
     if success:
-        logger.info("Weekly report dispatched successfully.")
+        logger.info("Daily briefing dispatched successfully.")
     else:
-        logger.error("Failed to send weekly report email.")
+        logger.error("Failed to send daily briefing email.")
         sys.exit(1)
 
 

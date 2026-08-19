@@ -19,16 +19,16 @@ class ReportAnalyzer:
     def format_currency(val: Optional[float], currency: str = "USD") -> str:
         if val is None or val == 0:
             return "N/A"
-        sym = "$" if currency == "USD" else ("€" if currency == "EUR" else f"{currency} ")
+        sym = "$" if currency in ("USD", "CAD") else ("€" if currency == "EUR" else f"{currency} ")
         return f"{sym}{val:,.2f}"
 
     @staticmethod
     def get_color_class(val: Optional[float]) -> str:
         if val is None:
             return "muted"
-        if val > 0:
+        if val > 0.001:
             return "positive"
-        if val < 0:
+        if val < -0.001:
             return "negative"
         return "neutral"
 
@@ -39,20 +39,34 @@ class ReportAnalyzer:
         tickers: List[TickerPerformance] = raw_data["tickers"]
         fetched_at: datetime = raw_data.get("fetched_at", datetime.now())
 
-        valid_tickers = [t for t in tickers if t.is_valid and t.change_1w_pct is not None]
+        valid_tickers = [t for t in tickers if t.is_valid and t.change_1d_pct is not None]
 
-        # Sorted lists for leaders/laggards
-        sorted_by_1w = sorted(valid_tickers, key=lambda t: t.change_1w_pct, reverse=True)
-        top_gainer = sorted_by_1w[0] if sorted_by_1w and sorted_by_1w[0].change_1w_pct > 0 else None
-        top_loser = sorted_by_1w[-1] if sorted_by_1w and sorted_by_1w[-1].change_1w_pct < 0 else None
+        # Sorted lists for leaders/laggards (by 1-Day change)
+        sorted_by_1d = sorted(valid_tickers, key=lambda t: t.change_1d_pct, reverse=True)
+        top_1d_gainer = sorted_by_1d[0] if sorted_by_1d and sorted_by_1d[0].change_1d_pct > 0 else None
+        top_1d_loser = sorted_by_1d[-1] if sorted_by_1d and sorted_by_1d[-1].change_1d_pct < 0 else None
 
-        # Watchlist average 1W return
-        avg_1w = (
-            sum(t.change_1w_pct for t in valid_tickers) / len(valid_tickers)
+        # Sorted lists for 1-Week change
+        valid_1w_tickers = [t for t in tickers if t.is_valid and t.change_1w_pct is not None]
+        sorted_by_1w = sorted(valid_1w_tickers, key=lambda t: t.change_1w_pct, reverse=True)
+        top_1w_gainer = sorted_by_1w[0] if sorted_by_1w and sorted_by_1w[0].change_1w_pct > 0 else None
+        top_1w_loser = sorted_by_1w[-1] if sorted_by_1w and sorted_by_1w[-1].change_1w_pct < 0 else None
+
+        # Watchlist average 1D return
+        avg_1d = (
+            sum(t.change_1d_pct for t in valid_tickers) / len(valid_tickers)
             if valid_tickers
             else 0.0
         )
+        benchmark_1d = benchmark.change_1d_pct if benchmark.is_valid else 0.0
+        outperformance_1d = avg_1d - (benchmark_1d or 0.0)
 
+        # Watchlist average 1W return
+        avg_1w = (
+            sum(t.change_1w_pct for t in valid_1w_tickers) / len(valid_1w_tickers)
+            if valid_1w_tickers
+            else 0.0
+        )
         benchmark_1w = benchmark.change_1w_pct if benchmark.is_valid else 0.0
         outperformance_1w = avg_1w - (benchmark_1w or 0.0)
 
@@ -78,14 +92,22 @@ class ReportAnalyzer:
             "benchmarks": formatted_benchmarks,
             "tickers": formatted_tickers,
             "categories": categories,
+            "watchlist_avg_1d_pct": avg_1d,
+            "watchlist_avg_1d_str": self.format_pct(avg_1d),
+            "watchlist_avg_1d_class": self.get_color_class(avg_1d),
+            "outperformance_1d_pct": outperformance_1d,
+            "outperformance_1d_str": self.format_pct(outperformance_1d),
+            "outperformance_1d_class": self.get_color_class(outperformance_1d),
             "watchlist_avg_1w_pct": avg_1w,
             "watchlist_avg_1w_str": self.format_pct(avg_1w),
             "watchlist_avg_1w_class": self.get_color_class(avg_1w),
             "outperformance_1w_pct": outperformance_1w,
             "outperformance_1w_str": self.format_pct(outperformance_1w),
             "outperformance_1w_class": self.get_color_class(outperformance_1w),
-            "top_gainer": self._format_ticker_row(top_gainer) if top_gainer else None,
-            "top_loser": self._format_ticker_row(top_loser) if top_loser else None,
+            "top_1d_gainer": self._format_ticker_row(top_1d_gainer) if top_1d_gainer else None,
+            "top_1d_loser": self._format_ticker_row(top_1d_loser) if top_1d_loser else None,
+            "top_1w_gainer": self._format_ticker_row(top_1w_gainer) if top_1w_gainer else None,
+            "top_1w_loser": self._format_ticker_row(top_1w_loser) if top_1w_loser else None,
         }
 
     def _format_ticker_row(self, t: Optional[TickerPerformance]) -> Optional[dict]:
@@ -99,6 +121,9 @@ class ReportAnalyzer:
             "currency": t.currency,
             "current_price": t.current_price,
             "current_price_str": self.format_currency(t.current_price, t.currency),
+            "change_1d_pct": t.change_1d_pct,
+            "change_1d_str": self.format_pct(t.change_1d_pct),
+            "change_1d_class": self.get_color_class(t.change_1d_pct),
             "change_1w_pct": t.change_1w_pct,
             "change_1w_str": self.format_pct(t.change_1w_pct),
             "change_1w_class": self.get_color_class(t.change_1w_pct),

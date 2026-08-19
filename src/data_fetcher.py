@@ -18,6 +18,7 @@ class TickerPerformance:
     notes: str
     currency: str
     current_price: float
+    change_1d_pct: Optional[float]
     change_1w_pct: Optional[float]
     change_1m_pct: Optional[float]
     change_3m_pct: Optional[float]
@@ -85,6 +86,7 @@ class YahooDataFetcher:
                     notes=notes,
                     currency="USD",
                     current_price=0.0,
+                    change_1d_pct=None,
                     change_1w_pct=None,
                     change_1m_pct=None,
                     change_3m_pct=None,
@@ -115,6 +117,9 @@ class YahooDataFetcher:
             latest_volume = int(history["Volume"].iloc[-1]) if "Volume" in history else None
 
             # Calculate Percentage Returns
+            # 1 Day (Yesterday's close to today's close)
+            change_1d = self._calculate_pct_change(closes, lookback_days=1)
+
             # 1 Week (~5 trading days ago)
             change_1w = self._calculate_pct_change(closes, lookback_days=5)
 
@@ -138,6 +143,7 @@ class YahooDataFetcher:
                 notes=notes,
                 currency=currency,
                 current_price=current_price,
+                change_1d_pct=change_1d,
                 change_1w_pct=change_1w,
                 change_1m_pct=change_1m,
                 change_3m_pct=change_3m,
@@ -156,6 +162,7 @@ class YahooDataFetcher:
                 notes=notes,
                 currency="USD",
                 current_price=0.0,
+                change_1d_pct=None,
                 change_1w_pct=None,
                 change_1m_pct=None,
                 change_3m_pct=None,

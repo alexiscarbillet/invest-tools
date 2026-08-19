@@ -1,52 +1,100 @@
-# Invest Tools
+# Invest Tools 📈🤖
 
-A modular suite of Python tools designed for personal investing, market monitoring, portfolio tracking, and automated reporting.
+An automated stock market monitoring, performance matrix tracking, and AI advisory tool designed for daily investment decision-making.
 
----
-
-## 📌 Project Overview
-
-**Invest Tools** automates market analysis workflows for retail investors. The primary module is an **Automated Weekly Stock Reporting System** that tracks a custom watchlist, fetches market performance data using **Yahoo Finance (`yfinance`)**, compiles a summary with HTML email templating, and dispatches weekly digests.
+Every day after market close (at **7:00 PM Montreal / Eastern Time**), a scheduled **GitHub Action** runs automatically to:
+1. Query **Yahoo Finance (`yfinance`)** for 100% **free market data** (no API key required).
+2. Calculate performance returns across multiple timeframes (**1-Day / Today**, **1-Week**, **1-Month**, **3-Months / Trimester**, **Year-to-Date / YTD**).
+3. Benchmark your watchlist against the **S&P 500 (`^GSPC`)**, **S&P/TSX Composite (`^GSPTSE`)**, and **Nasdaq 100 (`^NDX`)**.
+4. Generate actionable next-day trading recommendations and setups using **Google Gemini AI**.
+5. Dispatch a responsive HTML briefing email directly to your inbox.
 
 ```mermaid
-flowchart LR
-    A[Watchlist\nstocks.json] --> B[Yahoo Finance Engine\nyfinance API]
-    B --> C[Performance Analyzer\n1W, 1M, 3M, YTD %]
-    C --> D[Email Template Engine\nJinja2 / HTML]
-    D --> E[Email Dispatcher\nSMTP / SendGrid]
-    E --> F[Weekly Inbox Delivery\nEvery Weekend]
+flowchart TD
+    A[🕒 Scheduled GitHub Action\nEvery Day at 7:00 PM Montreal] --> B[📋 Load Watchlist\nconfig/watchlist.json]
+    B --> C[🆓 Yahoo Finance Data Engine\nFree & No API Key Required]
+    C --> D[📐 Matrix Performance Analyzer\n1D, 1W, 1M, 3M, YTD Returns]
+    D --> E[⚡ Google Gemini AI Advisor\nAnalyzes Table & Generates Daily Recs]
+    E --> F[📧 HTML Template Renderer\nJinja2 Email Digest]
+    F --> G[🚀 SMTP Dispatcher\nDelivers Daily Briefing to Inbox]
 ```
 
 ---
 
-## 🚀 Key Features
+## 🆓 Free Stock Market Data Source
 
-- **Custom Watchlist Management**: Define and categorize assets (stocks, ETFs, indices, crypto) via JSON configuration.
-- **Yahoo Finance Data Engine**: Leverages `yfinance` for fast market data retrieval (closing prices, volume, multi-timeframe percentage changes, 52-week high/low).
-- **Multi-Timeframe Performance Analysis**:
-  - **1 Week (1W)**: Short-term momentum
-  - **1 Month (1M)**: Monthly trajectory
-  - **1 Quarter / Trimester (3M)**: Medium-term trend
-  - **Year-To-Date (YTD)** & **52-Week Range**: Macro context
-  - **Benchmark Comparison**: Relative performance against S&P 500 (`^GSPC`) or Nasdaq 100 (`^NDX`).
-- **Responsive HTML Email Reports**: Clean, color-coded visual digest (green/red badges, summary cards, sortable performance tables).
-- **Scheduled Automation**: Ready for automated execution via GitHub Actions, cron job, or Windows Task Scheduler.
+This project uses **Yahoo Finance via the `yfinance` library**:
+- ✅ **100% Free**: No subscription, no credit card, and **no API key needed** for stock market quotes.
+- ✅ **Global & Canadian Asset Coverage**: Supports US equities (`NVDA`, `AMD`, `VRT`), Canadian TSX & TSX Venture equities (`RY.TO`, `TD.TO`, `PNG.V`, `HPS-A.TO`), ETFs (`QTUM`, `SPY`), and major indices (`^GSPC`, `^GSPTSE`).
+- ✅ **Multi-Timeframe Returns**: Automatically calculates 1-Day, 1-Week, 1-Month, 3-Month, and YTD performance.
+
+> [!NOTE]
+> For the **AI Recommendations**, the project uses **Google Gemini** (`gemini-2.5-flash`), which also provides a generous **free tier** via [Google AI Studio](https://aistudio.google.com/).
 
 ---
 
-## 🛠️ Architecture & Workflow
+## ⚙️ How to Configure Your GitHub Repository
 
-### 1. Data Sources
-- **Watchlist (`config/watchlist.json`)**: Configurable list of tickers with custom tags (e.g., Tech, Dividend, Growth, Value).
-- **Market Data Provider**: [Yahoo Finance](https://finance.yahoo.com/) via the [`yfinance`](https://github.com/ranaroussi/yfinance) library.
+To run the automated briefing every day at 7:00 PM Montreal time, configure your GitHub repository settings as follows:
 
-### 2. Execution Pipeline
-1. **Load Watchlist**: Parse target tickers and user configurations.
-2. **Fetch Historical Data**: Query Yahoo Finance for historical OHLCV data across required lookback periods (7d, 30d, 90d, 1y).
-3. **Compute Metrics**:
-   $$\Delta\% = \frac{P_{\text{current}} - P_{\text{start}}}{P_{\text{start}}} \times 100$$
-4. **Generate HTML Report**: Render dynamic Jinja2 template with styled tables, KPIs, top gainers/losers, and benchmark metrics.
-5. **Send Email**: Dispatch the HTML email via secure SMTP (e.g., Gmail, Outlook) or transactional email APIs.
+### Step 1: Add GitHub Repository Secrets
+1. Open your repository on GitHub.
+2. Click **Settings** (top menu bar).
+3. In the left sidebar, click **Secrets and variables** → **Actions**.
+4. Click the green **New repository secret** button.
+5. Add each of the following secrets:
+
+| Secret Name | Required | What to Enter / Where to Get It |
+| :--- | :---: | :--- |
+| `GEMINI_API_KEY` | **Yes** | Your free Google Gemini API key from [Google AI Studio](https://aistudio.google.com/) |
+| `SMTP_HOST` | **Yes** | SMTP server address (e.g. `smtp.gmail.com` for Gmail or `smtp-mail.outlook.com` for Outlook) |
+| `SMTP_PORT` | **Yes** | `587` (standard TLS port) |
+| `SMTP_USER` | **Yes** | Your email address (e.g. `your_email@gmail.com`) |
+| `SMTP_PASSWORD` | **Yes** | Your email **App Password** *(see instructions below)* |
+| `REPORT_RECIPIENTS` | **Yes** | Destination email address to receive reports (e.g. `your_email@gmail.com`) |
+
+> [!TIP]
+> **How to create a Gmail App Password:**
+> 1. Go to your [Google Account Security Settings](https://myaccount.google.com/security).
+> 2. Ensure **2-Step Verification** is turned ON.
+> 3. Go to [App Passwords](https://myaccount.google.com/apppasswords).
+> 4. Create a new App Password named `Invest Tools` and copy the 16-character code into the `SMTP_PASSWORD` secret in GitHub.
+
+---
+
+### Step 2: Ensure GitHub Actions Permissions Are Enabled
+1. In your GitHub repository, go to **Settings** → **Actions** → **General**.
+2. Under **Actions permissions**, select:  
+   🔘 **Allow all actions and reusable workflows**
+3. Under **Workflow permissions**, select:  
+   🔘 **Read repository contents and packages permissions**
+4. Click **Save**.
+
+---
+
+### Step 3: Trigger a Test Run in GitHub Actions
+You do not need to wait until 7:00 PM to test:
+1. Click the **Actions** tab at the top of your GitHub repository.
+2. In the left sidebar, click **Daily Stock Market Briefing**.
+3. On the right side, click the **Run workflow** button → click **Run workflow**.
+4. The Action will run and send the daily briefing email with the table and Gemini AI recommendations.
+
+---
+
+## 📊 Daily Email Briefing Structure
+
+The email delivered to your inbox contains:
+
+1. **KPI Overview**: Today's benchmark return vs your watchlist average 1D return, top gainer, and top pullback.
+2. **Benchmarks & Indices Table**: Multi-timeframe performance of the **S&P 500**, **S&P/TSX Composite**, and **Nasdaq 100**.
+3. **Monitored Stocks Matrix Table**:
+   - **Columns**: Timeframes (**Current Price**, **1-Day / Today**, **1-Week**, **1-Month**, **3-Months**, **Year-to-Date / YTD**).
+   - **Rows**: Monitored stocks categorized by sector.
+4. **⚡ Gemini AI Analysis & Recommendations Section**:
+   - **Market Sentiment & Context**: Macro summary comparing market indices and watchlist momentum.
+   - **Opportunities for Tomorrow**: 2–4 high-conviction momentum, breakout, or bounce setups.
+   - **Watchlist Risks**: Stocks experiencing weakness, volume exhaustion, or breakdown risks.
+   - **Actionable Next-Day Checklist**: Key price levels and catalysts to monitor tomorrow morning.
 
 ---
 
@@ -54,145 +102,53 @@ flowchart LR
 
 ```text
 invest-tools/
+├── .github/
+│   └── workflows/
+│       └── daily_report.yml   # Scheduled GitHub Action (7:00 PM Montreal / 23:00 UTC)
 ├── config/
-│   ├── watchlist.json         # List of monitored tickers & categories
-│   └── settings.yaml          # Email recipient & reporting settings
+│   └── watchlist.json         # Configurable stock list (30 target stocks + benchmarks)
 ├── src/
 │   ├── __init__.py
-│   ├── data_fetcher.py        # Yahoo Finance data extraction layer
-│   ├── analyzer.py            # Return calculations & performance metrics
-│   ├── reporter.py            # HTML template rendering
-│   └── mailer.py              # SMTP email dispatcher
+│   ├── ai_advisor.py          # Gemini AI market analysis & daily recommendations
+│   ├── analyzer.py            # Return metrics & statistics calculator
+│   ├── data_fetcher.py        # Free Yahoo Finance data extraction layer
+│   ├── mailer.py              # SMTP email dispatcher
+│   └── reporter.py            # Jinja2 HTML email renderer
 ├── templates/
 │   └── weekly_report.html     # Responsive HTML email template
-├── .env.example               # Environment variable template
-├── main.py                    # Entrypoint script
+├── .env.example               # Environment variables template
+├── main.py                    # Main CLI entrypoint
 ├── requirements.txt           # Python dependencies
 └── README.md                  # Project documentation
 ```
 
 ---
 
-## ⚙️ Configuration
+## 💻 Local Testing & Usage
 
-### 1. Watchlist Definition (`config/watchlist.json`)
-```json
-{
-  "benchmark": "^GSPC",
-  "tickers": [
-    { "symbol": "AAPL", "category": "Tech / Growth", "notes": "Core position" },
-    { "symbol": "MSFT", "category": "Tech / Growth", "notes": "Cloud & AI" },
-    { "symbol": "NVDA", "category": "Semiconductors", "notes": "AI Infrastructure" },
-    { "symbol": "SCHD", "category": "ETF / Dividend", "notes": "Income bucket" },
-    { "symbol": "SPY",  "category": "Index / Benchmark", "notes": "S&P 500" }
-  ]
-}
-```
+If you wish to test or run the script on your local computer:
 
-### 2. Environment Variables (`.env`)
-```env
-# Email Configuration (SMTP)
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your_email@gmail.com
-SMTP_PASSWORD=your_app_password
-REPORT_RECIPIENTS=your_email@gmail.com
-
-# Report Settings
-REPORT_TITLE=Weekly Market & Watchlist Digest
-BENCHMARK_TICKER=^GSPC
-```
-
----
-
-## 🚦 Getting Started
-
-### Prerequisites
-- Python 3.10+
-- A Yahoo Finance compatible network connection
-
-### Installation
 ```bash
 # 1. Clone the repository
 git clone https://github.com/your-username/invest-tools.git
 cd invest-tools
 
-# 2. Create and activate a virtual environment
+# 2. Create virtual environment
 python -m venv venv
-# On Windows:
+# Windows:
 .\venv\Scripts\activate
-# On Linux/macOS:
+# Linux/macOS:
 source venv/bin/activate
 
 # 3. Install dependencies
 pip install -r requirements.txt
-```
 
-### Sample `requirements.txt`
-```text
-yfinance>=0.2.40
-pandas>=2.2.0
-jinja2>=3.1.4
-python-dotenv>=1.0.1
-pydantic>=2.7.0
-```
-
-### Usage
-```bash
-# Run the weekly report generator and send email
-python main.py
-
-# Preview HTML report locally without sending email
+# 4. Preview report in browser with Gemini AI recommendations (no email sent):
 python main.py --dry-run --preview
+
+# 5. Quick test without calling Gemini AI:
+python main.py --dry-run --preview --skip-ai
 ```
-
----
-
-## ⏱️ Automation / Scheduling
-
-### Option A: GitHub Actions (Recommended)
-Set up a weekly workflow in `.github/workflows/weekly_report.yml` to trigger every Saturday at 08:00 UTC:
-```yaml
-name: Weekly Stock Report
-
-on:
-  schedule:
-    - cron: '0 8 * * 6' # Saturdays at 08:00 UTC
-  workflow_dispatch:
-
-jobs:
-  report:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-      - name: Run Report
-        env:
-          SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-          REPORT_RECIPIENTS: ${{ secrets.REPORT_RECIPIENTS }}
-        run: python main.py
-```
-
-### Option B: Linux Cron Job
-```bash
-# Run every Saturday at 9:00 AM
-0 9 * * 6 cd /path/to/invest-tools && ./venv/bin/python main.py >> report.log 2>&1
-```
-
----
-
-## 🗺️ Roadmap & Future Tools
-
-- [x] **Reporting Module**: Yahoo Finance data pipeline & weekly email digest.
-
 
 ---
 

@@ -21,30 +21,49 @@ class ReportGenerator:
         )
 
     def render_html(
-        self, report_data: Dict[str, any], template_name: str = "weekly_report.html", subject: str = ""
+        self,
+        report_data: Dict[str, any],
+        ai_recommendations_html: str = "",
+        template_name: str = "weekly_report.html",
+        subject: str = "",
     ) -> str:
         """Render analyzed report data to full HTML email."""
         template = self.env.get_template(template_name)
-        return template.render(data=report_data, subject=subject)
+        return template.render(
+            data=report_data,
+            subject=subject,
+            ai_recommendations_html=ai_recommendations_html,
+        )
 
-    def render_text(self, report_data: Dict[str, any]) -> str:
-        """Render a plain-text fallback summary of the weekly report."""
+    def render_text(
+        self, report_data: Dict[str, any], ai_recommendations_text: str = ""
+    ) -> str:
+        """Render a plain-text fallback summary of the daily briefing."""
         lines = [
-            f"=== WEEKLY MARKET & WATCHLIST DIGEST ({report_data['report_date']}) ===",
+            f"=== DAILY MARKET & WATCHLIST BRIEFING ({report_data['report_date']}) ===",
             "",
-            f"Benchmark ({report_data['benchmark']['symbol']}): {report_data['benchmark']['change_1w_str']} (Price: {report_data['benchmark']['current_price_str']}, YTD: {report_data['benchmark']['change_ytd_str']})",
-            f"Watchlist 1W Avg: {report_data['watchlist_avg_1w_str']} (Alpha: {report_data['outperformance_1w_str']})",
+            f"Benchmark ({report_data['benchmark']['symbol']}): 1D={report_data['benchmark']['change_1d_str']}, 1W={report_data['benchmark']['change_1w_str']}, YTD={report_data['benchmark']['change_ytd_str']}",
+            f"Watchlist 1D Avg: {report_data['watchlist_avg_1d_str']} (Alpha: {report_data['outperformance_1d_str']})",
             "",
-            "--- WATCHLIST PERFORMANCE ---",
+            "--- WATCHLIST MATRIX (STOCKS & TIMEFRAMES) ---",
+            f"{'Symbol':<8} | {'Price':<10} | {'1D %':<8} | {'1W %':<8} | {'1M %':<8} | {'3M %':<8} | {'YTD %':<8}",
+            "-" * 70,
         ]
 
         for t in report_data["tickers"]:
             if t["is_valid"]:
                 lines.append(
-                    f"{t['symbol']:<6} | {t['current_price_str']:<10} | 1W: {t['change_1w_str']:<8} | 1M: {t['change_1m_str']:<8} | 3M: {t['change_3m_str']:<8} | YTD: {t['change_ytd_str']}"
+                    f"{t['symbol']:<8} | {t['current_price_str']:<10} | {t['change_1d_str']:<8} | {t['change_1w_str']:<8} | {t['change_1m_str']:<8} | {t['change_3m_str']:<8} | {t['change_ytd_str']:<8}"
                 )
             else:
-                lines.append(f"{t['symbol']:<6} | Data unavailable ({t.get('error', 'Error')})")
+                lines.append(f"{t['symbol']:<8} | Data unavailable ({t.get('error', 'Error')})")
+
+        if ai_recommendations_text:
+            lines.extend([
+                "",
+                "=== GEMINI AI ANALYSIS & RECOMMENDATIONS ===",
+                ai_recommendations_text,
+            ])
 
         lines.extend([
             "",

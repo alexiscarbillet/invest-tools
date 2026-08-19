@@ -3,27 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ subject or "Weekly Market & Watchlist Digest" }}</title>
+  <title>{{ subject or "Daily Market & Watchlist Briefing" }}</title>
   <style>
     body {
       margin: 0;
       padding: 0;
-      background-color: #f1f5f9;
+      background-color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       color: #0f172a;
       -webkit-font-smoothing: antialiased;
     }
     .wrapper {
-      max-width: 680px;
-      margin: 24px auto;
+      max-width: 780px;
+      margin: 20px auto;
       background: #ffffff;
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
       border: 1px solid #e2e8f0;
     }
     .header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
       padding: 28px 32px;
       color: #ffffff;
     }
@@ -37,52 +37,48 @@
     .header p {
       margin: 0;
       font-size: 13px;
-      color: #94a3b8;
+      color: #cbd5e1;
     }
     .content {
-      padding: 28px 32px;
+      padding: 24px 32px;
     }
     .section-title {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
       color: #475569;
       margin: 24px 0 12px 0;
       border-bottom: 2px solid #f1f5f9;
       padding-bottom: 6px;
     }
     /* Summary Grid */
-    .kpi-grid {
-      display: table;
+    .kpi-table {
       width: 100%;
-      margin-bottom: 24px;
-    }
-    .kpi-row {
-      display: table-row;
+      border-collapse: separate;
+      border-spacing: 12px 0;
+      margin-left: -12px;
+      margin-right: -12px;
+      margin-bottom: 20px;
     }
     .kpi-card {
-      display: table-cell;
-      width: 50%;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      padding: 16px;
+      padding: 14px 16px;
       vertical-align: top;
     }
-    .kpi-card-right {
-      padding-left: 12px;
-    }
     .kpi-label {
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       color: #64748b;
       margin-bottom: 4px;
       text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
     .kpi-value {
       font-size: 22px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.5px;
     }
     .kpi-sub {
@@ -104,10 +100,10 @@
     }
     .badge {
       display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
     }
     .badge-positive {
       background-color: #dcfce7;
@@ -121,70 +117,129 @@
       background-color: #f1f5f9;
       color: #475569;
     }
-    /* Tables */
-    table.data-table {
+    /* Main Stock Matrix Table */
+    table.matrix-table {
       width: 100%;
       border-collapse: collapse;
       margin-bottom: 24px;
-      font-size: 13px;
+      font-size: 12.5px;
     }
-    table.data-table th {
-      background-color: #f8fafc;
-      color: #475569;
-      font-weight: 600;
+    table.matrix-table th {
+      background-color: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
       text-align: right;
-      padding: 10px 12px;
-      border-bottom: 2px solid #e2e8f0;
-      font-size: 12px;
+      padding: 10px 10px;
+      border-bottom: 2px solid #cbd5e1;
+      font-size: 11.5px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+      white-space: nowrap;
     }
-    table.data-table th.align-left {
+    table.matrix-table th.align-left {
       text-align: left;
     }
-    table.data-table td {
-      padding: 12px;
+    table.matrix-table td {
+      padding: 10px;
       border-bottom: 1px solid #f1f5f9;
       text-align: right;
+      white-space: nowrap;
     }
-    table.data-table td.align-left {
+    table.matrix-table td.align-left {
       text-align: left;
     }
-    table.data-table tr:hover {
+    table.matrix-table tr:hover {
       background-color: #f8fafc;
     }
     .ticker-symbol {
       font-weight: 700;
       color: #0f172a;
-      font-size: 14px;
+      font-size: 13.5px;
     }
     .ticker-name {
       font-size: 11px;
       color: #64748b;
       display: block;
       margin-top: 1px;
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .category-badge {
       font-size: 10px;
       background: #e2e8f0;
-      color: #334155;
-      padding: 2px 6px;
+      color: #475569;
+      padding: 2px 5px;
       border-radius: 4px;
       display: inline-block;
       margin-top: 2px;
     }
+
+    /* Gemini AI Recommendations Section */
+    .ai-card {
+      background: #faf5ff;
+      border: 1px solid #e9d5ff;
+      border-radius: 10px;
+      margin-top: 28px;
+      overflow: hidden;
+    }
+    .ai-header {
+      background: linear-gradient(135deg, #7e22ce 0%, #4338ca 100%);
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ai-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+    }
+    .ai-tag {
+      font-size: 10.5px;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .ai-body {
+      padding: 20px 24px;
+      color: #1e1b4b;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .ai-body h3 {
+      font-size: 14px;
+      color: #6b21a8;
+      margin: 16px 0 8px 0;
+      font-weight: 700;
+      border-bottom: 1px solid #f3e8ff;
+      padding-bottom: 4px;
+    }
+    .ai-body p {
+      margin: 0 0 12px 0;
+    }
+    .ai-body ul, .ai-body ol {
+      margin: 0 0 12px 0;
+      padding-left: 20px;
+    }
+    .ai-body li {
+      margin-bottom: 6px;
+    }
+
     /* Footer */
     .footer {
       background-color: #f8fafc;
       border-top: 1px solid #e2e8f0;
       padding: 20px 32px;
-      font-size: 12px;
+      font-size: 11.5px;
       color: #94a3b8;
       text-align: center;
-    }
-    .footer a {
-      color: #64748b;
-      text-decoration: underline;
     }
   </style>
 </head>
@@ -192,50 +247,54 @@
   <div class="wrapper">
     <!-- Header -->
     <div class="header">
-      <h1>📊 Weekly Market & Watchlist Digest</h1>
-      <p>Report Date: <strong>{{ data.report_date }}</strong> ({{ data.report_time }}) • Tracking {{ data.total_tracked }} assets</p>
+      <h1>📊 Daily Market & Watchlist Briefing</h1>
+      <p>Briefing Date: <strong>{{ data.report_date }}</strong> ({{ data.report_time }}) • Tracking {{ data.total_tracked }} assets</p>
     </div>
 
     <div class="content">
       <!-- KPI Overview Cards -->
-      <table style="width: 100%; border-collapse: separate; border-spacing: 12px 0; margin-left: -12px; margin-right: -12px; margin-bottom: 20px;">
+      <table class="kpi-table">
         <tr>
           <!-- Benchmark Card -->
-          <td style="width: 50%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; vertical-align: top;">
+          <td class="kpi-card" style="width: 50%;">
             <div class="kpi-label">Benchmark ({{ data.benchmark.symbol }})</div>
-            <div class="kpi-value {{ data.benchmark.change_1w_class }}">{{ data.benchmark.change_1w_str }}</div>
-            <div class="kpi-sub">Price: {{ data.benchmark.current_price_str }} | YTD: {{ data.benchmark.change_ytd_str }}</div>
+            <div class="kpi-value {{ data.benchmark.change_1d_class }}">
+              {{ data.benchmark.change_1d_str }} <span style="font-size: 13px; font-weight: 500; color: #64748b;">(Today)</span>
+            </div>
+            <div class="kpi-sub">
+              Price: {{ data.benchmark.current_price_str }} | 1W: {{ data.benchmark.change_1w_str }} | YTD: {{ data.benchmark.change_ytd_str }}
+            </div>
           </td>
           <!-- Watchlist Average Card -->
-          <td style="width: 50%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; vertical-align: top;">
-            <div class="kpi-label">Watchlist 1W Avg</div>
-            <div class="kpi-value {{ data.watchlist_avg_1w_class }}">{{ data.watchlist_avg_1w_str }}</div>
+          <td class="kpi-card" style="width: 50%;">
+            <div class="kpi-label">Watchlist 1D Avg</div>
+            <div class="kpi-value {{ data.watchlist_avg_1d_class }}">{{ data.watchlist_avg_1d_str }}</div>
             <div class="kpi-sub">
-              Alpha vs Benchmark: <span class="{{ data.outperformance_1w_class }}"><strong>{{ data.outperformance_1w_str }}</strong></span>
+              1D Alpha: <span class="{{ data.outperformance_1d_class }}"><strong>{{ data.outperformance_1d_str }}</strong></span> | 1W Avg: {{ data.watchlist_avg_1w_str }}
             </div>
           </td>
         </tr>
       </table>
 
-      {% if data.top_gainer or data.top_loser %}
-      <table style="width: 100%; border-collapse: separate; border-spacing: 12px 0; margin-left: -12px; margin-right: -12px; margin-bottom: 24px;">
+      {% if data.top_1d_gainer or data.top_1d_loser %}
+      <table class="kpi-table" style="margin-bottom: 20px;">
         <tr>
-          {% if data.top_gainer %}
-          <td style="width: 50%; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px; vertical-align: top;">
-            <div class="kpi-label" style="color: #166534;">🚀 Top Gainer (1W)</div>
-            <div style="font-size: 16px; font-weight: 700; color: #15803d;">
-              {{ data.top_gainer.symbol }} <span style="font-size: 14px;">({{ data.top_gainer.change_1w_str }})</span>
+          {% if data.top_1d_gainer %}
+          <td style="width: 50%; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 16px; vertical-align: top;">
+            <div class="kpi-label" style="color: #166534;">🚀 Top Daily Gainer</div>
+            <div style="font-size: 16px; font-weight: 800; color: #15803d;">
+              {{ data.top_1d_gainer.symbol }} <span style="font-size: 14px;">({{ data.top_1d_gainer.change_1d_str }})</span>
             </div>
-            <div class="kpi-sub" style="color: #166534;">{{ data.top_gainer.name }} • {{ data.top_gainer.current_price_str }}</div>
+            <div class="kpi-sub" style="color: #166534;">{{ data.top_1d_gainer.name }} • {{ data.top_1d_gainer.current_price_str }}</div>
           </td>
           {% endif %}
-          {% if data.top_loser %}
-          <td style="width: 50%; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 14px; vertical-align: top;">
-            <div class="kpi-label" style="color: #991b1b;">📉 Top Laggard (1W)</div>
-            <div style="font-size: 16px; font-weight: 700; color: #b91c1c;">
-              {{ data.top_loser.symbol }} <span style="font-size: 14px;">({{ data.top_loser.change_1w_str }})</span>
+          {% if data.top_1d_loser %}
+          <td style="width: 50%; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px 16px; vertical-align: top;">
+            <div class="kpi-label" style="color: #991b1b;">📉 Top Daily Pullback</div>
+            <div style="font-size: 16px; font-weight: 800; color: #b91c1c;">
+              {{ data.top_1d_loser.symbol }} <span style="font-size: 14px;">({{ data.top_1d_loser.change_1d_str }})</span>
             </div>
-            <div class="kpi-sub" style="color: #991b1b;">{{ data.top_loser.name }} • {{ data.top_loser.current_price_str }}</div>
+            <div class="kpi-sub" style="color: #991b1b;">{{ data.top_1d_loser.name }} • {{ data.top_1d_loser.current_price_str }}</div>
           </td>
           {% endif %}
         </tr>
@@ -244,11 +303,12 @@
 
       <!-- Benchmarks Table -->
       <div class="section-title">📌 Benchmarks & Indices</div>
-      <table class="data-table">
+      <table class="matrix-table">
         <thead>
           <tr>
-            <th class="align-left">Index</th>
-            <th>Price</th>
+            <th class="align-left">Index / Benchmark</th>
+            <th>Current Price</th>
+            <th>1 Day</th>
             <th>1 Week</th>
             <th>1 Month</th>
             <th>3 Months</th>
@@ -263,6 +323,7 @@
               <span class="ticker-name">{{ b.name }}</span>
             </td>
             <td><strong>{{ b.current_price_str }}</strong></td>
+            <td class="{{ b.change_1d_class }}">{{ b.change_1d_str }}</td>
             <td class="{{ b.change_1w_class }}">{{ b.change_1w_str }}</td>
             <td class="{{ b.change_1m_class }}">{{ b.change_1m_str }}</td>
             <td class="{{ b.change_3m_class }}">{{ b.change_3m_str }}</td>
@@ -272,13 +333,14 @@
         </tbody>
       </table>
 
-      <!-- Watchlist Table -->
-      <div class="section-title">📈 Monitored Watchlist Performance</div>
-      <table class="data-table">
+      <!-- Main Stocks Performance Matrix Table -->
+      <div class="section-title">📈 Monitored Watchlist (Stocks & Timeframes)</div>
+      <table class="matrix-table">
         <thead>
           <tr>
-            <th class="align-left">Asset</th>
+            <th class="align-left">Stock / Asset</th>
             <th>Price</th>
+            <th>1 Day</th>
             <th>1 Week</th>
             <th>1 Month</th>
             <th>3 Months</th>
@@ -298,10 +360,11 @@
             </td>
             <td><strong>{{ t.current_price_str }}</strong></td>
             <td>
-              <span class="badge {% if t.change_1w_pct and t.change_1w_pct > 0 %}badge-positive{% elif t.change_1w_pct and t.change_1w_pct < 0 %}badge-negative{% else %}badge-neutral{% endif %}">
-                {{ t.change_1w_str }}
+              <span class="badge {% if t.change_1d_pct and t.change_1d_pct > 0 %}badge-positive{% elif t.change_1d_pct and t.change_1d_pct < 0 %}badge-negative{% else %}badge-neutral{% endif %}">
+                {{ t.change_1d_str }}
               </span>
             </td>
+            <td class="{{ t.change_1w_class }}">{{ t.change_1w_str }}</td>
             <td class="{{ t.change_1m_class }}">{{ t.change_1m_str }}</td>
             <td class="{{ t.change_3m_class }}">{{ t.change_3m_str }}</td>
             <td class="{{ t.change_ytd_class }}">{{ t.change_ytd_str }}</td>
@@ -312,52 +375,30 @@
               <span class="ticker-symbol">{{ t.symbol }}</span>
               <span class="ticker-name" style="color: #dc2626;">Error: {{ t.error }}</span>
             </td>
-            <td colspan="5" style="text-align: center; color: #94a3b8;">Data unavailable</td>
+            <td colspan="6" style="text-align: center; color: #94a3b8;">Data unavailable</td>
           </tr>
           {% endif %}
           {% endfor %}
         </tbody>
       </table>
 
-      <!-- Performance by Category -->
-      <div class="section-title">🗂️ Breakdown by Category</div>
-      {% for cat_name, cat_items in data.categories.items() %}
-      <div style="margin-bottom: 16px;">
-        <div style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px;">{{ cat_name }}</div>
-        <table class="data-table" style="margin-bottom: 12px;">
-          <thead>
-            <tr>
-              <th class="align-left">Ticker</th>
-              <th>Price</th>
-              <th>1W %</th>
-              <th>1M %</th>
-              <th>3M %</th>
-              <th>YTD %</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for t in cat_items %}
-            {% if t.is_valid %}
-            <tr>
-              <td class="align-left"><strong>{{ t.symbol }}</strong> <span style="font-size: 11px; color: #64748b;">{{ t.name }}</span></td>
-              <td>{{ t.current_price_str }}</td>
-              <td class="{{ t.change_1w_class }}">{{ t.change_1w_str }}</td>
-              <td class="{{ t.change_1m_class }}">{{ t.change_1m_str }}</td>
-              <td class="{{ t.change_3m_class }}">{{ t.change_3m_str }}</td>
-              <td class="{{ t.change_ytd_class }}">{{ t.change_ytd_str }}</td>
-            </tr>
-            {% endif %}
-            {% endfor %}
-          </tbody>
-        </table>
+      <!-- Gemini AI Daily Recommendations Section -->
+      <div class="ai-card">
+        <div class="ai-header">
+          <h2 style="margin: 0;">⚡ Gemini AI Analysis & Recommendations</h2>
+          <span class="ai-tag">Actionable Insights</span>
+        </div>
+        <div class="ai-body">
+          {{ ai_recommendations_html | safe }}
+        </div>
       </div>
-      {% endfor %}
+
     </div>
 
     <!-- Footer -->
     <div class="footer">
-      <p>Data provided by <strong>Yahoo Finance API</strong> via Invest Tools.</p>
-      <p>This automated report is for informational purposes only and does not constitute financial or investment advice.</p>
+      <p>Data provided by <strong>Yahoo Finance API</strong> • Powered by <strong>Google Gemini</strong> • Invest Tools</p>
+      <p>Automated market briefing for personal review. Not financial or investment advice.</p>
     </div>
   </div>
 </body>
