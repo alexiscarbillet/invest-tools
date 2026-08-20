@@ -29,7 +29,7 @@ This project uses **Yahoo Finance via the `yfinance` library**:
 - ✅ **Multi-Timeframe Returns**: Automatically calculates 1-Day, 1-Week, 1-Month, 3-Month, and YTD performance.
 
 > [!NOTE]
-> For the **AI Recommendations**, the project uses **Google Gemini** (`gemini-2.5-flash`), which also provides a generous **free tier** via [Google AI Studio](https://aistudio.google.com/).
+> For the **AI Recommendations**, the project uses **Google Gemini** on the **free tier** via [Google AI Studio](https://aistudio.google.com/). It includes **built-in exponential backoff retries** and an **automatic model fallback chain** (`gemini-2.5-flash` → `gemini-2.0-flash` → `gemini-1.5-flash` → `gemini-2.5-pro` → `gemini-1.5-pro`) to seamlessly handle temporary high-demand spikes (503 / 429 errors).
 
 ---
 
