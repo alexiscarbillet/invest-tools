@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ subject or "Daily Currency & Forex Conversion Matrix" }}</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrapper {
+      max-width: 720px;
+      margin: 20px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8f0;
+    }
+    .header {
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      padding: 28px 32px;
+      color: #ffffff;
+    }
+    .header h1 {
+      margin: 0 0 6px 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+    .header p {
+      margin: 0;
+      font-size: 13px;
+      color: #a7f3d0;
+    }
+    .content {
+      padding: 24px 32px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #334155;
+      margin: 24px 0 12px 0;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 6px;
+    }
+    
+    /* Currency Matrix Table */
+    table.matrix-grid {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 24px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    table.matrix-grid th {
+      background-color: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+      text-align: center;
+      padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    table.matrix-grid th.corner {
+      background-color: #e2e8f0;
+      text-align: left;
+      font-size: 11px;
+      color: #475569;
+    }
+    table.matrix-grid td {
+      padding: 14px 12px;
+      border: 1px solid #e2e8f0;
+      text-align: center;
+      vertical-align: middle;
+    }
+    table.matrix-grid td.base-label {
+      background-color: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+      text-align: left;
+      font-size: 14px;
+      width: 120px;
+    }
+    table.matrix-grid td.identity {
+      background-color: #f8fafc;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .rate-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .rate-change {
+      font-size: 11px;
+      font-weight: 600;
+    }
+    
+    /* Badges & Colors */
+    .positive {
+      color: #16a34a !important;
+    }
+    .negative {
+      color: #dc2626 !important;
+    }
+    .neutral, .muted {
+      color: #64748b !important;
+    }
+
+    /* Pair Cards */
+    .pairs-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 12px 12px;
+      margin-left: -12px;
+      margin-right: -12px;
+      margin-bottom: 12px;
+    }
+    .pair-card {
+      width: 50%;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      vertical-align: top;
+    }
+    .pair-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .pair-rate {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .pair-stats {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* Quick Conversion Table */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 24px;
+      font-size: 12.5px;
+    }
+    table.data-table th {
+      background-color: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      text-align: right;
+      padding: 10px 12px;
+      border-bottom: 2px solid #cbd5e1;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    table.data-table th.align-left {
+      text-align: left;
+    }
+    table.data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: right;
+    }
+    table.data-table td.align-left {
+      text-align: left;
+    }
+
+    /* AI Section */
+    .ai-card {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      margin-top: 24px;
+      overflow: hidden;
+    }
+    .ai-header {
+      background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+      color: #ffffff;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ai-body {
+      padding: 18px 22px;
+      color: #064e3b;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .ai-body h3 {
+      font-size: 13.5px;
+      color: #065f46;
+      margin: 14px 0 6px 0;
+      border-bottom: 1px solid #d1fae5;
+      padding-bottom: 3px;
+    }
+    .ai-body ul {
+      margin: 0 0 10px 0;
+      padding-left: 20px;
+    }
+
+    /* Footer */
+    .footer {
+      background-color: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 18px 32px;
+      font-size: 11.5px;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <!-- Header -->
+    <div class="header">
+      <h1>💱 Foreign Exchange Conversion Matrix</h1>
+      <p>Rates as of <strong>{{ data.report_date }}</strong> ({{ data.report_time }}) • EUR, CAD & USD Cross-Rates</p>
+    </div>
+
+    <div class="content">
+      <!-- Matrix Conversion Grid -->
+      <div class="section-title">📊 Currency Conversion Matrix (1 Base = X Target)</div>
+      <table class="matrix-grid">
+        <thead>
+          <tr>
+            <th class="corner">1 Row = Column</th>
+            {% for cur in data.currencies %}
+            <th>{{ cur }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in data.matrix_rows %}
+          <tr>
+            <td class="base-label">
+              <strong>1 {{ row.base }}</strong>
+            </td>
+            {% for target in row.targets %}
+            {% if row.base == target.target %}
+            <td class="identity">
+              <span class="rate-val" style="color: #94a3b8;">1.0000</span>
+              <span class="rate-change muted">-</span>
+            </td>
+            {% else %}
+            <td>
+              <span class="rate-val">{{ target.rate_str }}</span>
+              <span class="rate-change {{ target.change_1d_class }}">
+                {{ target.change_1d_str }} (1D)
+              </span>
+            </td>
+            {% endif %}
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- Key Pair Summary Cards -->
+      <div class="section-title">📈 Major Currency Pair Trends</div>
+      <table class="pairs-table">
+        <tr>
+          <!-- EUR/USD -->
+          <td class="pair-card">
+            <div class="pair-title">💶/💵 EUR / USD</div>
+            {% set p = data.pairs_data.get(('EUR', 'USD')) %}
+            <div class="pair-rate">{{ "%.4f"|format(p.spot_rate) if p else "N/A" }}</div>
+            <div class="pair-stats">
+              1D: <span class="{% if p and p.change_1d_pct and p.change_1d_pct > 0 %}positive{% elif p and p.change_1d_pct and p.change_1d_pct < 0 %}negative{% else %}neutral{% endif %}"><strong>{{ "+%.2f%%"|format(p.change_1d_pct) if (p and p.change_1d_pct and p.change_1d_pct > 0) else ("%.2f%%"|format(p.change_1d_pct) if p and p.change_1d_pct is not none else "N/A") }}</strong></span> • 
+              1W: {{ "+%.2f%%"|format(p.change_1w_pct) if (p and p.change_1w_pct and p.change_1w_pct > 0) else ("%.2f%%"|format(p.change_1w_pct) if p and p.change_1w_pct is not none else "N/A") }} • 
+              YTD: {{ "+%.2f%%"|format(p.change_ytd_pct) if (p and p.change_ytd_pct and p.change_ytd_pct > 0) else ("%.2f%%"|format(p.change_ytd_pct) if p and p.change_ytd_pct is not none else "N/A") }}<br>
+              52W Range: {{ "%.4f"|format(p.week_52_low) if p and p.week_52_low else "-" }} - {{ "%.4f"|format(p.week_52_high) if p and p.week_52_high else "-" }}
+            </div>
+          </td>
+          <!-- USD/CAD -->
+          <td class="pair-card">
+            <div class="pair-title">💵/🍁 USD / CAD</div>
+            {% set p = data.pairs_data.get(('USD', 'CAD')) %}
+            <div class="pair-rate">{{ "%.4f"|format(p.spot_rate) if p else "N/A" }}</div>
+            <div class="pair-stats">
+              1D: <span class="{% if p and p.change_1d_pct and p.change_1d_pct > 0 %}positive{% elif p and p.change_1d_pct and p.change_1d_pct < 0 %}negative{% else %}neutral{% endif %}"><strong>{{ "+%.2f%%"|format(p.change_1d_pct) if (p and p.change_1d_pct and p.change_1d_pct > 0) else ("%.2f%%"|format(p.change_1d_pct) if p and p.change_1d_pct is not none else "N/A") }}</strong></span> • 
+              1W: {{ "+%.2f%%"|format(p.change_1w_pct) if (p and p.change_1w_pct and p.change_1w_pct > 0) else ("%.2f%%"|format(p.change_1w_pct) if p and p.change_1w_pct is not none else "N/A") }} • 
+              YTD: {{ "+%.2f%%"|format(p.change_ytd_pct) if (p and p.change_ytd_pct and p.change_ytd_pct > 0) else ("%.2f%%"|format(p.change_ytd_pct) if p and p.change_ytd_pct is not none else "N/A") }}<br>
+              52W Range: {{ "%.4f"|format(p.week_52_low) if p and p.week_52_low else "-" }} - {{ "%.4f"|format(p.week_52_high) if p and p.week_52_high else "-" }}
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <!-- EUR/CAD -->
+          <td class="pair-card">
+            <div class="pair-title">💶/🍁 EUR / CAD</div>
+            {% set p = data.pairs_data.get(('EUR', 'CAD')) %}
+            <div class="pair-rate">{{ "%.4f"|format(p.spot_rate) if p else "N/A" }}</div>
+            <div class="pair-stats">
+              1D: <span class="{% if p and p.change_1d_pct and p.change_1d_pct > 0 %}positive{% elif p and p.change_1d_pct and p.change_1d_pct < 0 %}negative{% else %}neutral{% endif %}"><strong>{{ "+%.2f%%"|format(p.change_1d_pct) if (p and p.change_1d_pct and p.change_1d_pct > 0) else ("%.2f%%"|format(p.change_1d_pct) if p and p.change_1d_pct is not none else "N/A") }}</strong></span> • 
+              1W: {{ "+%.2f%%"|format(p.change_1w_pct) if (p and p.change_1w_pct and p.change_1w_pct > 0) else ("%.2f%%"|format(p.change_1w_pct) if p and p.change_1w_pct is not none else "N/A") }} • 
+              YTD: {{ "+%.2f%%"|format(p.change_ytd_pct) if (p and p.change_ytd_pct and p.change_ytd_pct > 0) else ("%.2f%%"|format(p.change_ytd_pct) if p and p.change_ytd_pct is not none else "N/A") }}<br>
+              52W Range: {{ "%.4f"|format(p.week_52_low) if p and p.week_52_low else "-" }} - {{ "%.4f"|format(p.week_52_high) if p and p.week_52_high else "-" }}
+            </div>
+          </td>
+          <!-- CAD/USD -->
+          <td class="pair-card">
+            <div class="pair-title">🍁/💵 CAD / USD</div>
+            {% set p = data.pairs_data.get(('CAD', 'USD')) %}
+            <div class="pair-rate">{{ "%.4f"|format(p.spot_rate) if p else "N/A" }}</div>
+            <div class="pair-stats">
+              1D: <span class="{% if p and p.change_1d_pct and p.change_1d_pct > 0 %}positive{% elif p and p.change_1d_pct and p.change_1d_pct < 0 %}negative{% else %}neutral{% endif %}"><strong>{{ "+%.2f%%"|format(p.change_1d_pct) if (p and p.change_1d_pct and p.change_1d_pct > 0) else ("%.2f%%"|format(p.change_1d_pct) if p and p.change_1d_pct is not none else "N/A") }}</strong></span> • 
+              1W: {{ "+%.2f%%"|format(p.change_1w_pct) if (p and p.change_1w_pct and p.change_1w_pct > 0) else ("%.2f%%"|format(p.change_1w_pct) if p and p.change_1w_pct is not none else "N/A") }} • 
+              YTD: {{ "+%.2f%%"|format(p.change_ytd_pct) if (p and p.change_ytd_pct and p.change_ytd_pct > 0) else ("%.2f%%"|format(p.change_ytd_pct) if p and p.change_ytd_pct is not none else "N/A") }}<br>
+              52W Range: {{ "%.4f"|format(p.week_52_low) if p and p.week_52_low else "-" }} - {{ "%.4f"|format(p.week_52_high) if p and p.week_52_high else "-" }}
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Quick Conversion Reference Table -->
+      <div class="section-title">🔢 Quick Conversion Reference Guide</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="align-left">Amount</th>
+            <th>EUR ➔ USD</th>
+            <th>EUR ➔ CAD</th>
+            <th>USD ➔ CAD</th>
+            <th>CAD ➔ USD</th>
+            <th>CAD ➔ EUR</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in data.quick_conversions %}
+          <tr>
+            <td class="align-left"><strong>{{ "{:,}".format(q.amount) }}</strong></td>
+            <td>${{ "{:,.2f}".format(q.eur_to_usd) }}</td>
+            <td>CA${{ "{:,.2f}".format(q.eur_to_cad) }}</td>
+            <td>CA${{ "{:,.2f}".format(q.usd_to_cad) }}</td>
+            <td>${{ "{:,.2f}".format(q.cad_to_usd) }}</td>
+            <td>€{{ "{:,.2f}".format(q.cad_to_eur) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- Gemini AI Currency Macro Analysis -->
+      {% if ai_analysis_html %}
+      <div class="ai-card">
+        <div class="ai-header">
+          <h2 style="margin: 0; font-size: 15px;">⚡ Gemini Forex & Macro Analysis</h2>
+          <span style="font-size: 11px; background: rgba(255,255,255,0.2); padding: 2px 7px; border-radius: 10px;">Macro Insights</span>
+        </div>
+        <div class="ai-body">
+          {{ ai_analysis_html | safe }}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>Data provided by <strong>Yahoo Finance Forex API</strong> • Invest Tools Currency Module</p>
+      <p>Automated currency conversion matrix for reference. Not financial or trading advice.</p>
+    </div>
+  </div>
+</body>
+</html>
