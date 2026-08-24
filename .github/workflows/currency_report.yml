@@ -2,8 +2,8 @@ name: Daily Currency & Forex Matrix
 
 on:
   schedule:
-    # Runs daily at 23:15 UTC (~7:15 PM Montreal / Eastern Time)
-    - cron: '15 23 * * *'
+    # Runs monday at 23:15 UTC (~7:15 PM Montreal / Eastern Time)
+    - cron: '15 23 * * 1'
   workflow_dispatch: # Allows manual trigger from GitHub Actions tab
 
 permissions:
