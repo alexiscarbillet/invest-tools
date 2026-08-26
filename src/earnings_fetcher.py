@@ -49,8 +49,8 @@ class TickerEarningsHistory:
 class QuarterlyEarningsFetcher:
     """Extracts historical 5-quarter financial statement and earnings surprise data."""
 
-    def __init__(self):
-        pass
+    def __init__(self, db: Optional[any] = None):
+        self.db = db
 
     @staticmethod
     def format_currency_amount(val: Optional[float], currency: str = "USD") -> str:
@@ -289,6 +289,12 @@ class QuarterlyEarningsFetcher:
                 num_quarters=num_quarters,
             )
             tickers_data.append(history)
+
+        if self.db:
+            try:
+                self.db.save_all_earnings(tickers_data)
+            except Exception as exc:
+                logger.warning("Failed to auto-save earnings to SQLite DB: %s", exc)
 
         return {
             "tickers": tickers_data,

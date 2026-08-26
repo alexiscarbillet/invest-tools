@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 
 from src.ai_advisor import GeminiStockAdvisor
 from src.earnings_analyzer import QuarterlyEarningsAnalyzer
+from src.earnings_db import QuarterlyEarningsDB
 from src.earnings_fetcher import QuarterlyEarningsFetcher
 from src.mailer import EmailDispatcher
 from src.reporter import ReportGenerator
@@ -50,6 +51,12 @@ def main():
         type=int,
         default=5,
         help="Number of past quarters to analyze (default: 5)",
+    )
+    parser.add_argument(
+        "--db",
+        type=str,
+        default="data/earnings.db",
+        help="Path to SQLite database file for persistent historical storage (default: data/earnings.db)",
     )
     parser.add_argument(
         "--dry-run",
@@ -93,12 +100,21 @@ def main():
 
     logger.info("=== Starting Invest Tools 5-Quarter Watchlist Earnings Briefing ===")
 
-    # 1. Load Watchlist
+    # 1. Load Watchlist & Initialize Database
     logger.info("Loading watchlist from %s", args.config)
     watchlist_config = load_watchlist(args.config)
 
-    # 2. Fetch 5-Quarter Earnings History via Yahoo Finance
-    fetcher = QuarterlyEarningsFetcher()
+    db = QuarterlyEarningsDB(db_path=args.db)
+    db_stats = db.get_db_stats()
+    logger.info(
+        "Database connected (%s). Total stored records: %d across %d tickers.",
+        args.db,
+        db_stats["total_records"],
+        db_stats["distinct_symbols"],
+    )
+
+    # 2. Fetch 5-Quarter Earnings History via Yahoo Finance & Auto-Save to DB
+    fetcher = QuarterlyEarningsFetcher(db=db)
     logger.info("Fetching past %d quarters of earnings data from Yahoo Finance...", args.quarters)
     raw_earnings = fetcher.fetch_all(watchlist_config, num_quarters=args.quarters)
 

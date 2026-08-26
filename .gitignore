@@ -9,8 +9,10 @@ venv/
 ENV/
 .env
 
-# Output files
+# Output files & Databases
 output/
+data/*.db
+data/*.sqlite
 *.html
 !templates/*.html
 *.log

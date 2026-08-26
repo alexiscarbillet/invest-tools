@@ -22,6 +22,7 @@ A modular suite of automated financial tools for personal investing, equity port
 ### 3. 🗓️ 5-Quarter Watchlist Earnings Briefing (`quarterly_earnings_reporter.py`)
 - Scheduled **once every 3 months** (1st day of Jan, Apr, Jul, Oct at 7:00 PM Eastern / 23:00 UTC).
 - Fetches financial statement data for the **past 5 quarters** from **Yahoo Finance** for every stock in `watchlist.json`.
+- **Persistent SQLite Database (`data/earnings.db`)**: Automatically records and upserts every quarter's financial metrics into SQLite so you maintain a permanent multi-year timeline even as Yahoo Finance rolls off older quarters.
 - Displays side-by-side quarterly comparisons for **Revenue ($B/$M)**, **YoY Revenue Growth %**, **Net Income**, **Operating Margins %**, **Diluted EPS**, and **EPS Surprise / Beat %**.
 - Includes **Gemini AI Quarterly Synthesis**: sector trajectory, top 5-quarter revenue growth leaders, profit margin expansion trends, and strategic checklist for the upcoming trimester.
 
@@ -46,7 +47,8 @@ flowchart TD
     subgraph S3 [Module 3: 5-Quarter Watchlist Earnings]
         A3[GitHub Action: Every 3 Months] --> B3[watchlist.json]
         B3 --> C3[Yahoo Finance Quarterly Statements]
-        C3 --> D3[5-Quarter Financial Matrix]
+        C3 --> DB[(SQLite DB data/earnings.db)]
+        DB --> D3[5-Quarter Financial Matrix]
         D3 --> E3[Gemini AI Quarterly Synthesis]
         E3 --> F3[Email HTML Earnings Briefing]
     end
@@ -57,6 +59,7 @@ flowchart TD
 ## 🆓 Free Data Sources & AI
 
 - **Yahoo Finance (`yfinance`)**: **100% Free** — No subscription, no credit card, and **no API key** required for stock quotes, quarterly financial statements, and forex rates.
+- **SQLite Database (`sqlite3`)**: **100% Free & Local** — Built into Python standard library for zero-dependency historical earnings storage.
 - **Google Gemini AI**: Free tier via [Google AI Studio](https://aistudio.google.com/) with built-in **exponential retries** and an **automatic model fallback chain** (`gemini-2.5-flash` → `gemini-2.0-flash` → `gemini-1.5-flash` → `gemini-2.5-pro` → `gemini-1.5-pro`) to handle peak-demand 503 errors smoothly.
 
 ---
@@ -118,6 +121,8 @@ invest-tools/
 │       └── quarterly_report.yml      # Scheduled 5-quarter earnings briefing (Every 3 Months)
 ├── config/
 │   └── watchlist.json                # Monitored stock tickers & benchmarks
+├── data/
+│   └── earnings.db                   # Persistent SQLite quarterly earnings database
 ├── src/
 │   ├── __init__.py
 │   ├── ai_advisor.py                 # Gemini AI stock & earnings recommendations
@@ -125,6 +130,7 @@ invest-tools/
 │   ├── currency_fetcher.py           # Forex exchange rates & cross-rate matrix
 │   ├── data_fetcher.py               # Free Yahoo Finance stock data extraction
 │   ├── earnings_analyzer.py          # 5-quarter earnings history analyzer
+│   ├── earnings_db.py                # Persistent SQLite database manager for earnings history
 │   ├── earnings_fetcher.py           # Yahoo Finance quarterly statements & EPS surprise fetcher
 │   ├── mailer.py                     # SMTP email dispatcher
 │   └── reporter.py                   # Jinja2 HTML email renderer
@@ -154,11 +160,11 @@ python main.py --dry-run --preview
 # 3. Preview Currency Conversion Matrix in browser (no email sent):
 python currency_reporter.py --dry-run --preview
 
-# 4. Preview 5-Quarter Watchlist Earnings Briefing in browser (no email sent):
+# 4. Preview 5-Quarter Watchlist Earnings Briefing & save to SQLite DB (no email sent):
 python quarterly_earnings_reporter.py --dry-run --preview
 
-# 5. Run Earnings Briefing for custom quarter length (e.g., 4 quarters):
-python quarterly_earnings_reporter.py --quarters 4 --dry-run --preview
+# 5. Run Earnings Briefing for custom quarter length or custom DB file:
+python quarterly_earnings_reporter.py --quarters 4 --db data/earnings.db --dry-run --preview
 ```
 
 ---
