@@ -1,0 +1,44 @@
+name: 5-Quarter Watchlist Earnings Briefing
+
+on:
+  schedule:
+    # Runs once every 3 months (1st day of Jan, Apr, Jul, Oct at 23:00 UTC / ~7:00 PM Montreal / EDT)
+    - cron: '0 23 1 1,4,7,10 *'
+  workflow_dispatch: # Allows manual trigger from GitHub Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  quarterly-briefing:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Execute 5-Quarter Earnings Report & Gemini AI Synthesis
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_USE_TLS: ${{ vars.SMTP_USE_TLS || 'True' }}
+          REPORT_SENDER: ${{ vars.REPORT_SENDER || 'Invest Tools Earnings Briefing' }}
+          REPORT_RECIPIENTS: ${{ secrets.REPORT_RECIPIENTS }}
+          QUARTERLY_REPORT_SUBJECT: ${{ vars.QUARTERLY_REPORT_SUBJECT || '5-Quarter Watchlist Earnings Briefing' }}
+        run: |
+          python quarterly_earnings_reporter.py

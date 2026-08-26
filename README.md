@@ -1,6 +1,6 @@
 # Invest Tools 📈💱🤖
 
-A modular suite of automated financial tools for personal investing, equity portfolio tracking, and currency conversion analysis.
+A modular suite of automated financial tools for personal investing, equity portfolio tracking, currency conversion analysis, and quarterly earnings tracking.
 
 ---
 
@@ -19,13 +19,19 @@ A modular suite of automated financial tools for personal investing, equity port
 - Includes a **Quick Conversion Reference Guide** ($10, $50, $100, $500, $1,000, $5,000).
 - Includes **Gemini AI FX Macro Analysis** (central bank interest rate divergence, oil/commodity impact on CAD, and budget conversion levels).
 
+### 3. 🗓️ 5-Quarter Watchlist Earnings Briefing (`quarterly_earnings_reporter.py`)
+- Scheduled **once every 3 months** (1st day of Jan, Apr, Jul, Oct at 7:00 PM Eastern / 23:00 UTC).
+- Fetches financial statement data for the **past 5 quarters** from **Yahoo Finance** for every stock in `watchlist.json`.
+- Displays side-by-side quarterly comparisons for **Revenue ($B/$M)**, **YoY Revenue Growth %**, **Net Income**, **Operating Margins %**, **Diluted EPS**, and **EPS Surprise / Beat %**.
+- Includes **Gemini AI Quarterly Synthesis**: sector trajectory, top 5-quarter revenue growth leaders, profit margin expansion trends, and strategic checklist for the upcoming trimester.
+
 ```mermaid
 flowchart TD
     subgraph S1 [Module 1: Stock Market Briefing]
-        A1[GitHub Action: 7:00 PM] --> B1[stocks watchlist.json]
+        A1[GitHub Action: Daily 7:00 PM] --> B1[watchlist.json]
         B1 --> C1[Yahoo Finance API]
-        C1 --> D1[Matrix Performance Analyzer]
-        D1 --> E1[Gemini AI Stock Recommendations]
+        C1 --> D1[Performance Analyzer]
+        D1 --> E1[Gemini AI Stock Recs]
         E1 --> F1[Email HTML Delivery]
     end
 
@@ -36,13 +42,21 @@ flowchart TD
         D2 --> E2[Gemini AI Macro FX Insights]
         E2 --> F2[Email HTML Matrix Digest]
     end
+
+    subgraph S3 [Module 3: 5-Quarter Watchlist Earnings]
+        A3[GitHub Action: Every 3 Months] --> B3[watchlist.json]
+        B3 --> C3[Yahoo Finance Quarterly Statements]
+        C3 --> D3[5-Quarter Financial Matrix]
+        D3 --> E3[Gemini AI Quarterly Synthesis]
+        E3 --> F3[Email HTML Earnings Briefing]
+    end
 ```
 
 ---
 
 ## 🆓 Free Data Sources & AI
 
-- **Yahoo Finance (`yfinance`)**: **100% Free** — No subscription, no credit card, and **no API key** required for stock quotes and forex rates.
+- **Yahoo Finance (`yfinance`)**: **100% Free** — No subscription, no credit card, and **no API key** required for stock quotes, quarterly financial statements, and forex rates.
 - **Google Gemini AI**: Free tier via [Google AI Studio](https://aistudio.google.com/) with built-in **exponential retries** and an **automatic model fallback chain** (`gemini-2.5-flash` → `gemini-2.0-flash` → `gemini-1.5-flash` → `gemini-2.5-pro` → `gemini-1.5-pro`) to handle peak-demand 503 errors smoothly.
 
 ---
@@ -65,7 +79,7 @@ To run the automated emails, configure your GitHub repository secrets:
 | `SMTP_PORT` | **Yes** | `587` (standard TLS port) |
 | `SMTP_USER` | **Yes** | Your email address (e.g. `your_email@gmail.com`) |
 | `SMTP_PASSWORD` | **Yes** | Your email **App Password** *(see tip below)* |
-| `REPORT_RECIPIENTS` | **Yes** | Recipient email address(es) to receive the briefings |
+| `REPORT_RECIPIENTS` | **Yes** | Recipient email address(es) to receive briefings (comma-separated for multiple: e.g. `alice@example.com, bob@example.com`) |
 
 > [!TIP]
 > **How to create a Gmail App Password:**
@@ -88,25 +102,8 @@ To run the automated emails, configure your GitHub repository secrets:
 
 ### Step 3: Trigger a Manual Test Run
 1. Go to the **Actions** tab in your GitHub repository.
-2. Select either **Daily Stock Market Briefing** or **Daily Currency & Forex Matrix** on the left.
+2. Select **Daily Stock Market Briefing**, **Daily Currency & Forex Matrix**, or **5-Quarter Watchlist Earnings Briefing** on the left.
 3. Click the **Run workflow** dropdown button on the right → click **Run workflow**.
-
----
-
-## 💱 Currency Matrix Email Preview
-
-The currency email provides a direct cross-rate table:
-
-| 1 Base = Target | EUR (€) | CAD (CA$) | USD ($) |
-| :--- | :---: | :---: | :---: |
-| **1 EUR** | `1.0000` | `1.5120` <span style="color:green">(+0.12%)</span> | `1.0850` <span style="color:green">(+0.25%)</span> |
-| **1 CAD** | `0.6614` <span style="color:red">(-0.12%)</span> | `1.0000` | `0.7176` <span style="color:green">(+0.08%)</span> |
-| **1 USD** | `0.9217` <span style="color:red">(-0.25%)</span> | `1.3935` <span style="color:red">(-0.08%)</span> | `1.0000` |
-
-Plus:
-- **Pair Trend Cards**: 52-week ranges and 1D/1W/YTD returns for `EUR/USD`, `USD/CAD`, `EUR/CAD`, and `CAD/USD`.
-- **Quick Reference Guide**: Instant equivalent conversions for $10, $50, $100, $500, $1,000, $5,000.
-- **Gemini AI Forex Insights**: Macro drivers (ECB vs Fed vs BoC) and budget conversion tips.
 
 ---
 
@@ -116,26 +113,31 @@ Plus:
 invest-tools/
 ├── .github/
 │   └── workflows/
-│       ├── daily_report.yml       # Scheduled stock briefing (7:00 PM Montreal)
-│       └── currency_report.yml    # Scheduled currency matrix briefing
+│       ├── daily_report.yml          # Scheduled stock briefing (7:00 PM Montreal)
+│       ├── currency_report.yml       # Scheduled currency matrix briefing
+│       └── quarterly_report.yml      # Scheduled 5-quarter earnings briefing (Every 3 Months)
 ├── config/
-│   └── watchlist.json             # Monitored stock tickers & benchmarks
+│   └── watchlist.json                # Monitored stock tickers & benchmarks
 ├── src/
 │   ├── __init__.py
-│   ├── ai_advisor.py              # Gemini AI stock analysis & recommendations
-│   ├── analyzer.py                # Return metrics & statistics calculator
-│   ├── currency_fetcher.py        # Forex exchange rates & cross-rate matrix
-│   ├── data_fetcher.py            # Free Yahoo Finance stock data extraction
-│   ├── mailer.py                  # SMTP email dispatcher
-│   └── reporter.py                # Jinja2 HTML email renderer
+│   ├── ai_advisor.py                 # Gemini AI stock & earnings recommendations
+│   ├── analyzer.py                   # Return metrics & statistics calculator
+│   ├── currency_fetcher.py           # Forex exchange rates & cross-rate matrix
+│   ├── data_fetcher.py               # Free Yahoo Finance stock data extraction
+│   ├── earnings_analyzer.py          # 5-quarter earnings history analyzer
+│   ├── earnings_fetcher.py           # Yahoo Finance quarterly statements & EPS surprise fetcher
+│   ├── mailer.py                     # SMTP email dispatcher
+│   └── reporter.py                   # Jinja2 HTML email renderer
 ├── templates/
-│   ├── weekly_report.html         # Responsive stock briefing HTML template
-│   └── currency_report.html       # Responsive currency matrix HTML template
-├── .env.example                   # Environment variables template
-├── main.py                        # Stock briefing CLI entrypoint
-├── currency_reporter.py           # Currency matrix CLI entrypoint
-├── requirements.txt               # Python dependencies
-└── README.md                      # Project documentation
+│   ├── weekly_report.html            # Responsive stock briefing HTML template
+│   ├── currency_report.html          # Responsive currency matrix HTML template
+│   └── quarterly_earnings_report.html# Responsive 5-quarter earnings HTML template
+├── .env.example                      # Environment variables template
+├── main.py                           # Stock briefing CLI entrypoint
+├── currency_reporter.py              # Currency matrix CLI entrypoint
+├── quarterly_earnings_reporter.py    # 5-Quarter Watchlist Earnings CLI entrypoint
+├── requirements.txt                  # Python dependencies
+└── README.md                         # Project documentation
 ```
 
 ---
@@ -152,8 +154,11 @@ python main.py --dry-run --preview
 # 3. Preview Currency Conversion Matrix in browser (no email sent):
 python currency_reporter.py --dry-run --preview
 
-# 4. Run Currency Matrix for custom currencies (e.g. including GBP):
-python currency_reporter.py --currencies EUR,CAD,USD,GBP --dry-run --preview
+# 4. Preview 5-Quarter Watchlist Earnings Briefing in browser (no email sent):
+python quarterly_earnings_reporter.py --dry-run --preview
+
+# 5. Run Earnings Briefing for custom quarter length (e.g., 4 quarters):
+python quarterly_earnings_reporter.py --quarters 4 --dry-run --preview
 ```
 
 ---
