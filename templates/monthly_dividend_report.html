@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ subject }}</title>
+  <style>
+    body { margin: 0; padding: 24px 12px; background: #eef4f1; color: #17352d; font-family: Georgia, 'Times New Roman', serif; }
+    .wrapper { max-width: 980px; margin: 0 auto; overflow: hidden; background: #fffdf8; border: 1px solid #cbdad2; box-shadow: 0 8px 24px rgba(23, 53, 45, .08); }
+    .header { padding: 30px 34px; background: #17352d; color: #fffdf8; }
+    h1 { margin: 0 0 8px; font-size: 28px; font-weight: 600; }
+    .header p { margin: 0; color: #c7ddd2; font-size: 14px; }
+    .content { padding: 28px 34px; }
+    .intro { margin: 0 0 20px; color: #49665b; font-size: 14px; line-height: 1.5; }
+    .table-wrap { overflow-x: auto; border: 1px solid #cbdad2; }
+    table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: 13px; }
+    th { padding: 12px 14px; background: #e5efe9; color: #315648; text-align: right; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+    th:first-child, th:nth-child(2) { text-align: left; }
+    td { padding: 12px 14px; border-top: 1px solid #e1ebe5; text-align: right; vertical-align: top; }
+    td:first-child, td:nth-child(2) { text-align: left; }
+    td:first-child { font-family: Consolas, monospace; font-weight: 700; color: #23624e; }
+    td:nth-child(2) { font-weight: 600; }
+    .category { display: block; margin-top: 3px; color: #789187; font-size: 11px; font-weight: 400; }
+    .yield { color: #23624e; font-weight: 700; }
+    .na { color: #9a6b45; }
+    .footer { padding: 20px 34px; border-top: 1px solid #cbdad2; color: #6e857b; font-size: 12px; line-height: 1.5; }
+    @media (max-width: 600px) { body { padding: 0; } .header, .content, .footer { padding-left: 18px; padding-right: 18px; } h1 { font-size: 23px; } }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header class="header">
+      <h1>Monthly Dividend Yield Report</h1>
+      <p>Watchlist income snapshot | As of {{ report_data.report_date }}</p>
+    </header>
+    <main class="content">
+      <p class="intro">Annual dividend yield is calculated as dividends paid during each calendar year divided by that year's final available closing price. The current year uses the latest available price and may be partial.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Ticker</th><th>Company</th>{% for year in report_data.years %}<th>{{ year }} yield</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for ticker in report_data.tickers %}
+            <tr>
+              <td>{{ ticker.symbol }}</td>
+              <td>{{ ticker.name }}<span class="category">{{ ticker.category }}</span></td>
+              {% for year in report_data.years %}
+                {% set value = ticker.annual_yields.get(year) %}
+                <td class="{% if value is none %}na{% else %}yield{% endif %}">{% if value is none %}N/A{% else %}{{ "%.2f"|format(value) }}%{% endif %}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="intro" style="margin-top: 32px;">The table below shows the actual cash dividends paid in each calendar year, using the raw payout totals reported by Yahoo Finance for each ticker.</p>
+      <div class="table-wrap" style="margin-top: 12px;">
+        <table>
+          <thead>
+            <tr><th>Ticker</th><th>Company</th>{% for year in report_data.years %}<th>{{ year }} cash</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for ticker in report_data.tickers %}
+            <tr>
+              <td>{{ ticker.symbol }}</td>
+              <td>{{ ticker.name }}<span class="category">{{ ticker.currency }}</span></td>
+              {% for year in report_data.years %}
+                {% set value = ticker.annual_dividends.get(year) %}
+                <td class="{% if value is none %}na{% else %}yield{% endif %}">{% if value is none %}N/A{% else %}{{ "%.2f"|format(value) }}{% endif %}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <footer class="footer">Source: Yahoo Finance via yfinance. A zero yield means no dividend payments were reported for that calendar year; N/A means price or data was unavailable.</footer>
+  </div>
+</body>
+</html>
