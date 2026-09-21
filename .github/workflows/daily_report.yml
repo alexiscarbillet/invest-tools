@@ -3,7 +3,7 @@ name: Daily Stock Market Briefing
 on:
   schedule:
     # Runs everyday at 21:37 UTC (~5:37 PM Montreal / Eastern Daylight Time)
-    - cron: '37 21 * * *'
+    - cron: '37 21 * * 1-5'
   workflow_dispatch: # Allows manual trigger from GitHub Actions tab
 
 permissions:
