@@ -142,7 +142,7 @@ invest-tools/
 ├── main.py                           # Stock briefing CLI entrypoint
 ├── currency_reporter.py              # Currency matrix CLI entrypoint
 ├── quarterly_earnings_reporter.py    # 5-Quarter Watchlist Earnings CLI entrypoint
-├── requirements.txt                  # Python dependencies
+├── pyproject.toml / uv.lock          # dependencies; uv.lock pins exact versions with hashes
 └── README.md                         # Project documentation
 ```
 
@@ -151,17 +151,17 @@ invest-tools/
 ## 💻 Local Testing & Usage
 
 ```bash
-# 1. Install dependencies
-pip install -r requirements.txt
+# 1. Install the locked dependencies (needs uv: https://docs.astral.sh/uv/)
+uv sync --locked
 
 # 2. Preview Stock Briefing in browser (no email sent):
-python main.py --dry-run --preview
+uv run python main.py --dry-run --preview
 
 # 3. Preview Currency Conversion Matrix in browser (no email sent):
-python currency_reporter.py --dry-run --preview
+uv run python currency_reporter.py --dry-run --preview
 
 # 4. Preview 5-Quarter Watchlist Earnings Briefing & save to SQLite DB (no email sent):
-python quarterly_earnings_reporter.py --dry-run --preview
+uv run python quarterly_earnings_reporter.py --dry-run --preview
 
 # 5. Run Earnings Briefing for custom quarter length or custom DB file:
 python quarterly_earnings_reporter.py --quarters 4 --db data/earnings.db --dry-run --preview

@@ -1,0 +1,19 @@
+[project]
+name = "invest-tools"
+version = "1.0.0"
+description = "Daily market briefing, currency matrix, dividend and earnings reports (Yahoo Finance + Gemini), sent by GitHub Actions."
+readme = "README.md"
+requires-python = ">=3.11"
+# Exact versions live in uv.lock (hashes included); the workflows run `uv sync --locked`.
+dependencies = [
+    "yfinance>=0.2.40",
+    "pandas>=2.2.0",
+    "jinja2>=3.1.4",
+    "python-dotenv>=1.0.1",
+    "pydantic>=2.7.0",
+    "google-genai>=0.1.1",
+    "markdown>=3.6",
+]
+
+[tool.uv]
+package = false

@@ -5,16 +5,19 @@ on:
     - cron: "0 23 1 * *"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   dividend-report:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4.4.0
-      - uses: actions/setup-python@v5.6.0
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
-          python-version: "3.11"
-      - run: pip install -r requirements.txt
-      - run: python monthly_dividend_reporter.py
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --locked python monthly_dividend_reporter.py
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
