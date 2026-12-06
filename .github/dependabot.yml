@@ -1,0 +1,15 @@
+# Weekly dependency updates; `cooldown` waits 7 days after a release before proposing it.
+version: 2
+updates:
+  # GitHub Actions: Dependabot also regenerates .github/workflows/actions.lock entries for
+  # onboarded workflows in the same PR. One grouped PR a week, 7 days after a release.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
