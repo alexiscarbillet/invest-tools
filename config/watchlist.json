@@ -44,8 +44,8 @@
     { "symbol": "PNG.V", "name": "Kraken Robotics Inc.", "category": "Robotics & Defense", "notes": "Marine Technology & Sonar" },
     
     { "symbol": "ACT", "name": "Enact Holdings Inc.", "category": "Financial Services", "notes": "Mortgage Insurance" },
-    { "symbol": "ANRG", "name": "Anergi Resources", "category": "Energy", "notes": "Energy & Resources" },
-    { "symbol": "SKNY", "name": "Skinny Corp / General", "category": "Small Cap / Growth", "notes": "Growth Watchlist" },
+    { "symbol": "ANRG.TO", "name": "Anaergia Inc.", "category": "Canadian Industrials", "notes": "Waste-to-Energy & Renewable Natural Gas" },
+    { "symbol": "SKHY", "name": "SK hynix Inc.", "category": "Semiconductors & AI", "notes": "HBM & Memory Chips" },
     { "symbol": "SNDK", "name": "SanDisk / Flash Watch", "category": "Storage / Tech", "notes": "Memory & Storage" },
     
     { "symbol": "QTUM", "name": "Defiance Quantum ETF", "category": "ETFs & Thematic", "notes": "Quantum Computing & ML ETF" }
