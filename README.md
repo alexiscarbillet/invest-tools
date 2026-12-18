@@ -19,11 +19,12 @@ A modular suite of automated financial tools for personal investing, equity port
 - Displays side-by-side quarterly comparisons for **Revenue ($B/$M)**, **YoY Revenue Growth %**, **Net Income**, **Operating Margins %**, **Diluted EPS**, and **EPS Surprise / Beat %**.
 - Includes **Gemini AI Quarterly Synthesis**: sector trajectory, top 5-quarter revenue growth leaders, profit margin expansion trends, and strategic checklist for the upcoming trimester.
 
-### 3. 📋 Nasdaq-100 Stocks to Watch (`nasdaq_watch.py`)
-- Scheduled every weekday after the US close (21:30 UTC).
-- Takes the current Nasdaq-100 members from Wikipedia and their adjusted closes from **Yahoo Finance**.
-- Lists the **top 50 of the year** (year to date) and the **bottom 20 of the day**.
-- No API key and no email: the list is shown in the workflow run's summary and never committed.
+### 3. 📋 Nasdaq-100 & TSX Stocks to Watch (`index_watch.py`)
+- Two separate weekday newsletters, after the close: **Nasdaq-100** (21:30 UTC) and **S&P/TSX Composite** (21:45 UTC).
+- Takes the current index members from Wikipedia and their adjusted closes from **Yahoo Finance**.
+- Lists the **top 50 of the year** (year to date) and the **bottom 20 of the day**, with 1-week and 1-month returns, the index's own move and breadth (advancers / decliners).
+- **Gemini AI** recommendations for the next session: market context, top setups, risks and a checklist for tomorrow.
+- Both emails share one template (`templates/index_watch.html`); the list is also shown in the workflow run's summary and never committed.
 
 ```mermaid
 flowchart TD
@@ -96,7 +97,7 @@ To run the automated emails, configure your GitHub repository secrets:
 
 ### Step 3: Trigger a Manual Test Run
 1. Go to the **Actions** tab in your GitHub repository.
-2. Select **Daily Currency & Forex Matrix**, **5-Quarter Watchlist Earnings Briefing**, or **Nasdaq-100 stocks to watch** on the left.
+2. Select **Daily Currency & Forex Matrix**, **5-Quarter Watchlist Earnings Briefing**, **Nasdaq-100 stocks to watch**, or **TSX stocks to watch** on the left.
 3. Click the **Run workflow** dropdown button on the right → click **Run workflow**.
 
 ---
@@ -108,29 +109,32 @@ invest-tools/
 ├── .github/
 │   └── workflows/
 │       ├── currency_report.yml       # Scheduled currency matrix briefing
-│       ├── nasdaq_watch.yml          # Weekday Nasdaq-100 top/bottom list (run summary)
-│       └── quarterly_report.yml      # Scheduled 5-quarter earnings briefing (Every 3 Months)
+│       ├── nasdaq_watch.yml          # Weekday Nasdaq-100 newsletter
+│       ├── quarterly_report.yml      # Scheduled 5-quarter earnings briefing (Every 3 Months)
+│       └── tsx_watch.yml             # Weekday S&P/TSX Composite newsletter
 ├── config/
 │   └── watchlist.json                # Monitored stock tickers & benchmarks
 ├── data/
 │   └── earnings.db                   # Persistent SQLite quarterly earnings database
 ├── src/
 │   ├── __init__.py
-│   ├── ai_advisor.py                 # Gemini AI earnings analysis (retries + model fallback)
+│   ├── ai_advisor.py                 # Gemini AI index & earnings analysis (retries + model fallback)
 │   ├── currency_fetcher.py           # Forex exchange rates & cross-rate matrix
 │   ├── data_fetcher.py               # Free Yahoo Finance stock data extraction
 │   ├── earnings_analyzer.py          # 5-quarter earnings history analyzer
 │   ├── earnings_db.py                # Persistent SQLite database manager for earnings history
 │   ├── earnings_fetcher.py           # Yahoo Finance quarterly statements & EPS surprise fetcher
+│   ├── index_watch.py                # Index members, ranking and Markdown for the index watch
 │   ├── mailer.py                     # SMTP email dispatcher
 │   └── reporter.py                   # Jinja2 HTML email renderer
 ├── templates/
 │   ├── currency_report.html          # Responsive currency matrix HTML template
+│   ├── index_watch.html              # Shared Nasdaq-100 / TSX newsletter template
 │   └── quarterly_earnings_report.html# Responsive 5-quarter earnings HTML template
 ├── .env.example                      # Environment variables template
 ├── currency_reporter.py              # Currency matrix CLI entrypoint
 ├── quarterly_earnings_reporter.py    # 5-Quarter Watchlist Earnings CLI entrypoint
-├── nasdaq_watch.py                   # Nasdaq-100 stocks to watch (writes output/stocks_to_watch.md)
+├── index_watch.py                    # Index watch CLI: index_watch.py nasdaq | tsx
 ├── tests/                            # unittest coverage (python -m unittest discover -s tests)
 ├── pyproject.toml / uv.lock          # dependencies; uv.lock pins exact versions with hashes
 └── README.md                         # Project documentation
@@ -153,8 +157,9 @@ uv run python quarterly_earnings_reporter.py --dry-run --preview
 # 4. Run Earnings Briefing for custom quarter length or custom DB file:
 python quarterly_earnings_reporter.py --quarters 4 --db data/earnings.db --dry-run --preview
 
-# 5. Nasdaq-100 stocks to watch (writes output/stocks_to_watch.md):
-uv run python nasdaq_watch.py
+# 5. Preview the Nasdaq-100 or TSX newsletter (writes output/<index>_watch.html and .md, no email sent):
+uv run python index_watch.py nasdaq --dry-run --preview
+uv run python index_watch.py tsx --dry-run --preview --skip-ai
 ```
 
 ---

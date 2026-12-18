@@ -3,7 +3,7 @@
 import logging
 import os
 import time
-from typing import Dict, List, Optional
+from typing import Callable, Dict, Optional
 import markdown
 
 logger = logging.getLogger(__name__)
@@ -41,24 +41,38 @@ class GeminiStockAdvisor:
 
     def generate_earnings_recommendations(self, earnings_data: Dict[str, any]) -> Dict[str, str]:
         """Generate quarterly earnings analysis with automatic retries across candidate models."""
+        return self._generate(
+            lambda: self._build_earnings_prompt(earnings_data),
+            "quarterly AI earnings analysis",
+        )
+
+    def generate_index_recommendations(self, report: Dict[str, any]) -> Dict[str, str]:
+        """Generate next-session recommendations from an index watch report (src/index_watch.py)."""
+        return self._generate(
+            lambda: self._build_index_prompt(report),
+            f"{report['index'].name} AI recommendations",
+        )
+
+    def _generate(self, build_prompt: Callable[[], str], what: str) -> Dict[str, str]:
+        """Run a prompt through the candidate models with retries; returns raw text and HTML."""
         if not self.api_key:
-            logger.info("No GEMINI_API_KEY found. Skipping Gemini AI earnings analysis.")
+            logger.info("No GEMINI_API_KEY found. Skipping %s.", what)
             return {
-                "raw_text": "Gemini API key not configured. Add GEMINI_API_KEY to your repository secrets or .env to enable quarterly AI earnings analysis.",
-                "html": "<p><em>Gemini API key not configured. Add <code>GEMINI_API_KEY</code> to enable quarterly AI earnings analysis.</em></p>",
+                "raw_text": f"Gemini API key not configured. Add GEMINI_API_KEY to your repository secrets or .env to enable {what}.",
+                "html": f"<p><em>Gemini API key not configured. Add <code>GEMINI_API_KEY</code> to enable {what}.</em></p>",
             }
 
-        prompt = self._build_earnings_prompt(earnings_data)
+        prompt = build_prompt()
         last_error = None
 
         for model_idx, model_name in enumerate(self.candidate_models):
-            logger.info("Attempting AI earnings analysis with model: %s (model %d/%d)", model_name, model_idx + 1, len(self.candidate_models))
-            
+            logger.info("Attempting %s with model: %s (model %d/%d)", what, model_name, model_idx + 1, len(self.candidate_models))
+
             for attempt in range(1, self.max_retries_per_model + 1):
                 try:
                     ai_text = self._call_gemini_api(model_name, prompt)
                     if ai_text and ai_text.strip():
-                        logger.info("Successfully generated earnings insights using model: %s", model_name)
+                        logger.info("Successfully generated %s using model: %s", what, model_name)
                         html_output = markdown.markdown(
                             ai_text,
                             extensions=["extra", "sane_lists", "nl2br"],
@@ -74,7 +88,7 @@ class GeminiStockAdvisor:
                         code in err_str
                         for code in ["503", "429", "500", "UNAVAILABLE", "RESOURCE_EXHAUSTED", "high demand", "timed out"]
                     )
-                    
+
                     if attempt < self.max_retries_per_model and is_transient:
                         sleep_seconds = (self.backoff_factor ** attempt) + (attempt * 0.5)
                         logger.warning(
@@ -88,18 +102,71 @@ class GeminiStockAdvisor:
                         time.sleep(sleep_seconds)
                     else:
                         logger.warning(
-                            "[%s] Exhausted attempts for earnings analysis: %s",
+                            "[%s] Exhausted attempts for %s: %s",
                             model_name,
+                            what,
                             exc,
                         )
                         break
 
-        logger.error("All Gemini candidate models failed for earnings analysis. Last error: %s", last_error)
-        fallback_msg = f"Failed to generate Gemini AI earnings insights: {last_error}"
+        logger.error("All Gemini candidate models failed for %s. Last error: %s", what, last_error)
         return {
-            "raw_text": fallback_msg,
-            "html": f"<p style='color: #dc2626;'><strong>Gemini Generation Error:</strong> {last_error}</p>",
+            "raw_text": f"Failed to generate Gemini {what}: {last_error}",
+            "html": f"<p style='color: #dc2626;'><strong>Gemini Generation Error:</strong> {last_error}<br><small>Tried models: {', '.join(self.candidate_models)}</small></p>",
         }
+
+    def _build_index_prompt(self, report: Dict[str, any]) -> str:
+        """Construct the index watch prompt: index context, year leaders and day laggards."""
+        from src.index_watch import pct
+
+        index = report["index"]
+        bench = report.get("benchmark")
+        lines = [
+            "You are an expert quantitative financial analyst and personal portfolio advisor.",
+            f"Here is today's {index.name} briefing for the close of {report['day']:%A %B %d, %Y} "
+            f"({report['members']} members, prices in {index.currency}).",
+            "Review the tables below (returns over 1 day, 1 week, 1 month and year to date) and provide "
+            "actionable recommendations for tomorrow's trading session.",
+            "",
+            "### INDEX CONTEXT",
+        ]
+        if bench:
+            lines.append(
+                f"- {index.name} ({index.benchmark}): 1D={pct(bench.day)}, 1W={pct(bench.week)}, "
+                f"1M={pct(bench.month)}, YTD={pct(bench.ytd)}"
+            )
+        lines.append(
+            f"- Breadth today: {report['advancers']} advancers, {report['decliners']} decliners, "
+            f"median member move {pct(report.get('median_day'))}"
+        )
+
+        def table(title: str, rows) -> None:
+            lines.extend([
+                "",
+                f"### {title}",
+                f"{'Ticker':<10} | {'Company':<32} | {'Close':>10} | {'1D %':>8} | {'1W %':>8} | {'1M %':>8} | {'YTD %':>8}",
+                "-" * 100,
+            ])
+            for r in rows:
+                lines.append(
+                    f"{r.ticker:<10} | {r.company[:32]:<32} | {r.close:>10,.2f} | {pct(r.day):>8} | "
+                    f"{pct(r.week):>8} | {pct(r.month):>8} | {pct(r.ytd):>8}"
+                )
+
+        table(f"TOP {len(report['top'])} OF THE YEAR (year to date)", report["top"])
+        table(f"BOTTOM {len(report['bottom'])} OF THE DAY", report["bottom"])
+
+        lines.extend([
+            "",
+            "### INSTRUCTIONS FOR YOUR ANALYSIS & RECOMMENDATIONS:",
+            f"1. **Market Context & Sentiment**: Briefly summarize how the {index.name} traded today and this year, using the index returns and breadth.",
+            "2. **Top Setups & Opportunities (For Tomorrow)**: Highlight 2 to 4 specific stocks from the tables with strong momentum, trend continuation, or attractive risk/reward entry points (a sharp one-day drop in a strong yearly leader counts).",
+            "3. **Risks & Pullbacks**: Identify tickers showing significant weakness, overextension, or potential support breakdowns.",
+            "4. **Actionable Checklist for Tomorrow**: 3 concise bullet points outlining key catalysts or price levels to watch tomorrow morning.",
+            "",
+            "Keep the tone direct, professional, highly analytical, and easy to read in under 2 minutes. Use bold formatting and clean bullet points.",
+        ])
+        return "\n".join(lines)
 
     def _build_earnings_prompt(self, data: Dict[str, any]) -> str:
         """Construct prompt summarizing 5-quarter financial performance across watchlist."""

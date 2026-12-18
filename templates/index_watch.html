@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ subject }}</title>
+  <style>
+    body { margin: 0; padding: 24px 12px; background: #eef4f1; color: #17352d; font-family: Georgia, 'Times New Roman', serif; }
+    .wrapper { max-width: 980px; margin: 0 auto; overflow: hidden; background: #fffdf8; border: 1px solid #cbdad2; box-shadow: 0 8px 24px rgba(23, 53, 45, .08); }
+    .header { padding: 30px 34px; background: #17352d; color: #fffdf8; }
+    h1 { margin: 0 0 8px; font-size: 28px; font-weight: 600; }
+    .header p { margin: 0; color: #c7ddd2; font-size: 14px; }
+    .content { padding: 28px 34px; }
+    h2 { margin: 32px 0 12px; font-size: 20px; font-weight: 600; color: #17352d; }
+    h2:first-child { margin-top: 0; }
+    .intro { margin: 0 0 20px; color: #49665b; font-size: 14px; line-height: 1.5; }
+    .stats { width: 100%; min-width: 0; margin-bottom: 8px; border-collapse: separate; border-spacing: 10px 0; }
+    .stats td { width: 25%; padding: 14px; border: 1px solid #cbdad2; background: #f6faf8; text-align: left; vertical-align: top; }
+    .stats .label { display: block; color: #6e857b; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+    .stats .value { display: block; margin-top: 4px; font-size: 20px; font-weight: 700; }
+    .ai { padding: 4px 20px; border-left: 4px solid #23624e; background: #f6faf8; font-size: 14px; line-height: 1.55; }
+    .table-wrap { overflow-x: auto; border: 1px solid #cbdad2; }
+    table.rank { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 13px; }
+    .rank th { padding: 10px 12px; background: #e5efe9; color: #315648; text-align: right; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+    .rank th.l, .rank td.l { text-align: left; }
+    .rank td { padding: 9px 12px; border-top: 1px solid #e1ebe5; text-align: right; }
+    .rank td.ticker { font-family: Consolas, monospace; font-weight: 700; color: #23624e; }
+    .rank td.n { color: #789187; }
+    .up { color: #1f7a4d; font-weight: 700; }
+    .down { color: #b3412e; font-weight: 700; }
+    .flat { color: #6e857b; }
+    .footer { padding: 20px 34px; border-top: 1px solid #cbdad2; color: #6e857b; font-size: 12px; line-height: 1.5; }
+    @media (max-width: 600px) { body { padding: 0; } .header, .content, .footer { padding-left: 18px; padding-right: 18px; } h1 { font-size: 23px; } }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header class="header">
+      <h1>{{ index.name }}: stocks to watch</h1>
+      <p>Close of {{ day.strftime('%A %B %d, %Y') }} | {{ members }} index members | prices in {{ index.currency }}</p>
+    </header>
+    <main class="content">
+      <table class="stats" role="presentation">
+        <tr>
+          {% if benchmark %}
+          <td><span class="label">{{ index.name }} today</span><span class="value {{ tone(benchmark.day) }}">{{ pct(benchmark.day) }}</span></td>
+          <td><span class="label">Year to date</span><span class="value {{ tone(benchmark.ytd) }}">{{ pct(benchmark.ytd) }}</span></td>
+          {% endif %}
+          <td><span class="label">Up / down today</span><span class="value">{{ advancers }} / {{ decliners }}</span></td>
+          <td><span class="label">Median member move</span><span class="value {{ tone(median_day) }}">{{ pct(median_day) }}</span></td>
+        </tr>
+      </table>
+
+      {% if ai_html %}
+      <h2>Gemini analysis for tomorrow</h2>
+      <div class="ai">{{ ai_html | safe }}</div>
+      {% endif %}
+
+      <h2>Top {{ top | length }} of {{ day.year }} (year to date)</h2>
+      <div class="table-wrap">
+        <table class="rank">
+          <thead><tr><th>#</th><th class="l">Ticker</th><th class="l">Company</th><th>Year to date</th><th>1 month</th><th>1 week</th><th>Today</th><th>Close</th></tr></thead>
+          <tbody>
+            {% for r in top %}
+            <tr><td class="n">{{ loop.index }}</td><td class="l ticker">{{ r.ticker }}</td><td class="l">{{ r.company }}</td>
+              <td class="{{ tone(r.ytd) }}">{{ pct(r.ytd) }}</td><td class="{{ tone(r.month) }}">{{ pct(r.month) }}</td>
+              <td class="{{ tone(r.week) }}">{{ pct(r.week) }}</td><td class="{{ tone(r.day) }}">{{ pct(r.day) }}</td>
+              <td>{{ "{:,.2f}".format(r.close) }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Bottom {{ bottom | length }} of the day</h2>
+      <div class="table-wrap">
+        <table class="rank">
+          <thead><tr><th>#</th><th class="l">Ticker</th><th class="l">Company</th><th>Today</th><th>1 week</th><th>1 month</th><th>Year to date</th><th>Close</th></tr></thead>
+          <tbody>
+            {% for r in bottom %}
+            <tr><td class="n">{{ loop.index }}</td><td class="l ticker">{{ r.ticker }}</td><td class="l">{{ r.company }}</td>
+              <td class="{{ tone(r.day) }}">{{ pct(r.day) }}</td><td class="{{ tone(r.week) }}">{{ pct(r.week) }}</td>
+              <td class="{{ tone(r.month) }}">{{ pct(r.month) }}</td><td class="{{ tone(r.ytd) }}">{{ pct(r.ytd) }}</td>
+              <td>{{ "{:,.2f}".format(r.close) }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <footer class="footer">Members from Wikipedia; prices from Yahoo Finance via yfinance, adjusted for splits and dividends. 1 week and 1 month are 5 and 21 trading days. Analysis by Google Gemini. Not investment advice.</footer>
+  </div>
+</body>
+</html>

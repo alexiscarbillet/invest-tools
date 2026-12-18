@@ -1,0 +1,49 @@
+name: TSX stocks to watch
+
+# Weekday newsletter: top 50 of the year and bottom 20 of the day in the S&P/TSX Composite, with Gemini
+# recommendations for the next session. Also shown in the run summary; nothing is committed.
+# After the Toronto close (16:00 Toronto = 21:00 UTC in winter, 20:00 in summer).
+on:
+  schedule:
+    - cron: '45 21 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tsx-watch
+  cancel-in-progress: false
+
+jobs:
+  tsx-watch:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install dependencies (exact versions from uv.lock)
+        run: uv sync --locked
+
+      - name: Rank the S&P/TSX Composite, ask Gemini and send the newsletter
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_USE_TLS: ${{ vars.SMTP_USE_TLS || 'True' }}
+          REPORT_SENDER: ${{ vars.REPORT_SENDER || 'Invest Tools TSX' }}
+          REPORT_RECIPIENTS: ${{ secrets.REPORT_RECIPIENTS }}
+        run: uv run --locked python index_watch.py tsx
+
+      - name: Show the list in the run summary
+        if: always()
+        run: cat output/tsx_watch.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true

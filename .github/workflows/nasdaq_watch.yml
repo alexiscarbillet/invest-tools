@@ -1,7 +1,8 @@
 name: Nasdaq-100 stocks to watch
 
-# Top 50 of the year and bottom 20 of the day, shown in the run summary (nothing is committed).
-# Weekdays after the US close (16:00 New York = 21:00 UTC in winter, 20:00 in summer). No secrets needed.
+# Weekday newsletter: top 50 of the year and bottom 20 of the day in the Nasdaq-100, with Gemini
+# recommendations for the next session. Also shown in the run summary; nothing is committed.
+# After the US close (16:00 New York = 21:00 UTC in winter, 20:00 in summer).
 on:
   schedule:
     - cron: '30 21 * * 1-5'
@@ -30,8 +31,19 @@ jobs:
       - name: Install dependencies (exact versions from uv.lock)
         run: uv sync --locked
 
-      - name: Rank the Nasdaq-100
-        run: uv run --locked python nasdaq_watch.py
+      - name: Rank the Nasdaq-100, ask Gemini and send the newsletter
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_USE_TLS: ${{ vars.SMTP_USE_TLS || 'True' }}
+          REPORT_SENDER: ${{ vars.REPORT_SENDER || 'Invest Tools Nasdaq' }}
+          REPORT_RECIPIENTS: ${{ secrets.REPORT_RECIPIENTS }}
+        run: uv run --locked python index_watch.py nasdaq
 
       - name: Show the list in the run summary
-        run: cat output/stocks_to_watch.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+        run: cat output/nasdaq_watch.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
