@@ -6,37 +6,28 @@ A modular suite of automated financial tools for personal investing, equity port
 
 ## 🛠️ Modules Overview
 
-### 1. 📊 Daily Stock Market & Watchlist Briefing (`main.py`)
-- Scheduled daily at **7:00 PM Montreal / Eastern Time** (23:00 UTC).
-- Queries **Yahoo Finance (`yfinance`)** for 100% free market data.
-- Generates a **Matrix Table** with timeframes in columns (**1-Day**, **1-Week**, **1-Month**, **3-Months**, **YTD**) and stocks in rows.
-- Computes Alpha vs **S&P 500 (`^GSPC`)**, **S&P/TSX Composite (`^GSPTSE`)**, and **Nasdaq 100 (`^NDX`)**.
-- Uses **Google Gemini AI** to deliver high-conviction next-day recommendations and checklists.
-
-### 2. 💱 Forex Currency Conversion Matrix (`currency_reporter.py`)
+### 1. 💱 Forex Currency Conversion Matrix (`currency_reporter.py`)
 - Generates an $N \times N$ **cross-currency conversion matrix** between **Euro (EUR)**, **Canadian Dollar (CAD)**, and **US Dollar (USD)**.
 - Tracks 1-Day, 1-Week, 1-Month, and YTD exchange rate momentum and 52-week ranges.
 - Includes a **Quick Conversion Reference Guide** ($10, $50, $100, $500, $1,000, $5,000).
 - Includes **Gemini AI FX Macro Analysis** (central bank interest rate divergence, oil/commodity impact on CAD, and budget conversion levels).
 
-### 3. 🗓️ 5-Quarter Watchlist Earnings Briefing (`quarterly_earnings_reporter.py`)
+### 2. 🗓️ 5-Quarter Watchlist Earnings Briefing (`quarterly_earnings_reporter.py`)
 - Scheduled **once every 3 months** (1st day of Jan, Apr, Jul, Oct at 7:00 PM Eastern / 23:00 UTC).
 - Fetches financial statement data for the **past 5 quarters** from **Yahoo Finance** for every stock in `watchlist.json`.
 - **Persistent SQLite Database (`data/earnings.db`)**: Automatically records and upserts every quarter's financial metrics into SQLite so you maintain a permanent multi-year timeline even as Yahoo Finance rolls off older quarters.
 - Displays side-by-side quarterly comparisons for **Revenue ($B/$M)**, **YoY Revenue Growth %**, **Net Income**, **Operating Margins %**, **Diluted EPS**, and **EPS Surprise / Beat %**.
 - Includes **Gemini AI Quarterly Synthesis**: sector trajectory, top 5-quarter revenue growth leaders, profit margin expansion trends, and strategic checklist for the upcoming trimester.
 
+### 3. 📋 Nasdaq-100 Stocks to Watch (`nasdaq_watch.py`)
+- Scheduled every weekday after the US close (21:30 UTC).
+- Takes the current Nasdaq-100 members from Wikipedia and their adjusted closes from **Yahoo Finance**.
+- Lists the **top 50 of the year** (year to date) and the **bottom 20 of the day**.
+- No API key and no email: the list is shown in the workflow run's summary and never committed.
+
 ```mermaid
 flowchart TD
-    subgraph S1 [Module 1: Stock Market Briefing]
-        A1[GitHub Action: Daily 7:00 PM] --> B1[watchlist.json]
-        B1 --> C1[Yahoo Finance API]
-        C1 --> D1[Performance Analyzer]
-        D1 --> E1[Gemini AI Stock Recs]
-        E1 --> F1[Email HTML Delivery]
-    end
-
-    subgraph S2 [Module 2: Currency Conversion Matrix]
+    subgraph S2 [Module 1: Currency Conversion Matrix]
         A2[GitHub Action: Daily] --> B2[Forex Tickers EUR/CAD/USD]
         B2 --> C2[Yahoo Finance FX Engine]
         C2 --> D2[Cross-Rate Matrix Generator]
@@ -44,7 +35,7 @@ flowchart TD
         E2 --> F2[Email HTML Matrix Digest]
     end
 
-    subgraph S3 [Module 3: 5-Quarter Watchlist Earnings]
+    subgraph S3 [Module 2: 5-Quarter Watchlist Earnings]
         A3[GitHub Action: Every 3 Months] --> B3[watchlist.json]
         B3 --> C3[Yahoo Finance Quarterly Statements]
         C3 --> DB[(SQLite DB data/earnings.db)]
@@ -105,7 +96,7 @@ To run the automated emails, configure your GitHub repository secrets:
 
 ### Step 3: Trigger a Manual Test Run
 1. Go to the **Actions** tab in your GitHub repository.
-2. Select **Daily Stock Market Briefing**, **Daily Currency & Forex Matrix**, or **5-Quarter Watchlist Earnings Briefing** on the left.
+2. Select **Daily Currency & Forex Matrix**, **5-Quarter Watchlist Earnings Briefing**, or **Nasdaq-100 stocks to watch** on the left.
 3. Click the **Run workflow** dropdown button on the right → click **Run workflow**.
 
 ---
@@ -116,8 +107,8 @@ To run the automated emails, configure your GitHub repository secrets:
 invest-tools/
 ├── .github/
 │   └── workflows/
-│       ├── daily_report.yml          # Scheduled stock briefing (7:00 PM Montreal)
 │       ├── currency_report.yml       # Scheduled currency matrix briefing
+│       ├── nasdaq_watch.yml          # Weekday Nasdaq-100 top/bottom list (run summary)
 │       └── quarterly_report.yml      # Scheduled 5-quarter earnings briefing (Every 3 Months)
 ├── config/
 │   └── watchlist.json                # Monitored stock tickers & benchmarks
@@ -125,8 +116,7 @@ invest-tools/
 │   └── earnings.db                   # Persistent SQLite quarterly earnings database
 ├── src/
 │   ├── __init__.py
-│   ├── ai_advisor.py                 # Gemini AI stock & earnings recommendations
-│   ├── analyzer.py                   # Return metrics & statistics calculator
+│   ├── ai_advisor.py                 # Gemini AI earnings analysis (retries + model fallback)
 │   ├── currency_fetcher.py           # Forex exchange rates & cross-rate matrix
 │   ├── data_fetcher.py               # Free Yahoo Finance stock data extraction
 │   ├── earnings_analyzer.py          # 5-quarter earnings history analyzer
@@ -135,13 +125,13 @@ invest-tools/
 │   ├── mailer.py                     # SMTP email dispatcher
 │   └── reporter.py                   # Jinja2 HTML email renderer
 ├── templates/
-│   ├── weekly_report.html            # Responsive stock briefing HTML template
 │   ├── currency_report.html          # Responsive currency matrix HTML template
 │   └── quarterly_earnings_report.html# Responsive 5-quarter earnings HTML template
 ├── .env.example                      # Environment variables template
-├── main.py                           # Stock briefing CLI entrypoint
 ├── currency_reporter.py              # Currency matrix CLI entrypoint
 ├── quarterly_earnings_reporter.py    # 5-Quarter Watchlist Earnings CLI entrypoint
+├── nasdaq_watch.py                   # Nasdaq-100 stocks to watch (writes output/stocks_to_watch.md)
+├── tests/                            # unittest coverage (python -m unittest discover -s tests)
 ├── pyproject.toml / uv.lock          # dependencies; uv.lock pins exact versions with hashes
 └── README.md                         # Project documentation
 ```
@@ -154,17 +144,17 @@ invest-tools/
 # 1. Install the locked dependencies (needs uv: https://docs.astral.sh/uv/)
 uv sync --locked
 
-# 2. Preview Stock Briefing in browser (no email sent):
-uv run python main.py --dry-run --preview
-
-# 3. Preview Currency Conversion Matrix in browser (no email sent):
+# 2. Preview Currency Conversion Matrix in browser (no email sent):
 uv run python currency_reporter.py --dry-run --preview
 
-# 4. Preview 5-Quarter Watchlist Earnings Briefing & save to SQLite DB (no email sent):
+# 3. Preview 5-Quarter Watchlist Earnings Briefing & save to SQLite DB (no email sent):
 uv run python quarterly_earnings_reporter.py --dry-run --preview
 
-# 5. Run Earnings Briefing for custom quarter length or custom DB file:
+# 4. Run Earnings Briefing for custom quarter length or custom DB file:
 python quarterly_earnings_reporter.py --quarters 4 --db data/earnings.db --dry-run --preview
+
+# 5. Nasdaq-100 stocks to watch (writes output/stocks_to_watch.md):
+uv run python nasdaq_watch.py
 ```
 
 ---

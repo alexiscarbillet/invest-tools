@@ -6,10 +6,10 @@ workflows:
     '.github/workflows/currency_report.yml':
         - 'actions/checkout@v7.0.1'
         - 'astral-sh/setup-uv@v10.4.0'
-    '.github/workflows/daily_report.yml':
+    '.github/workflows/monthly_dividend_report.yml':
         - 'actions/checkout@v7.0.1'
         - 'astral-sh/setup-uv@v10.4.0'
-    '.github/workflows/monthly_dividend_report.yml':
+    '.github/workflows/nasdaq_watch.yml':
         - 'actions/checkout@v7.0.1'
         - 'astral-sh/setup-uv@v10.4.0'
     '.github/workflows/quarterly_report.yml':
